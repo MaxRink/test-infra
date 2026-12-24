@@ -4,15 +4,13 @@ presubmits:
     cluster: eks-prow-build-cluster
     always_run: true
     skip_report: false
-    labels:
-      preset-service-account: "true"
     decorate: true
     decoration_config:
       timeout: 40m
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -32,15 +30,13 @@ presubmits:
     cluster: eks-prow-build-cluster
     always_run: true
     skip_report: false
-    labels:
-      preset-service-account: "true"
     decorate: true
     decoration_config:
       timeout: 15m
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -61,7 +57,6 @@ presubmits:
     - master
     always_run: false
     labels:
-      preset-service-account: "true"
       preset-do-credential: "true"
       preset-do-spaces-credential: "true"
     cluster: k8s-infra-prow-build
@@ -71,7 +66,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -112,7 +107,6 @@ presubmits:
     - master
     always_run: false
     labels:
-      preset-service-account: "true"
       preset-do-credential: "true"
       preset-do-spaces-credential: "true"
     cluster: k8s-infra-prow-build
@@ -122,7 +116,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -161,15 +155,13 @@ presubmits:
   - name: pull-kops-verify-generated
     cluster: eks-prow-build-cluster
     always_run: true
-    labels:
-      preset-service-account: "true"
     decorate: true
     decoration_config:
       timeout: 10m
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -190,15 +182,13 @@ presubmits:
     branches:
     - master
     always_run: true
-    labels:
-      preset-service-account: "true"
     decorate: true
     decoration_config:
       timeout: 10m
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -217,15 +207,13 @@ presubmits:
   - name: pull-kops-verify-boilerplate
     cluster: eks-prow-build-cluster
     always_run: true
-    labels:
-      preset-service-account: "true"
     decorate: true
     decoration_config:
       timeout: 10m
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -246,15 +234,13 @@ presubmits:
     branches:
     - master
     always_run: true
-    labels:
-      preset-service-account: "true"
     decorate: true
     decoration_config:
       timeout: 10m
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -273,15 +259,13 @@ presubmits:
   - name: pull-kops-verify-govet
     cluster: eks-prow-build-cluster
     always_run: true
-    labels:
-      preset-service-account: "true"
     decorate: true
     decoration_config:
       timeout: 10m
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -302,15 +286,13 @@ presubmits:
     branches:
       - master
     always_run: true
-    labels:
-      preset-service-account: "true"
     decorate: true
     decoration_config:
       timeout: 15m
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -331,7 +313,6 @@ presubmits:
     skip_report: false
     run_if_changed: '^tests\/integration\/update_cluster\/'
     labels:
-      preset-service-account: "true"
       preset-dind-enabled: "true"
     decorate: true
     decoration_config:
@@ -339,7 +320,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -358,56 +339,11 @@ presubmits:
     annotations:
       testgrid-dashboards: sig-cluster-lifecycle-kops, presubmits-kops, kops-presubmits
       testgrid-tab-name: verify-terraform
-  - name: pull-kops-kubernetes-e2e-ubuntu-gce-build
-    cluster: k8s-infra-prow-build
-    branches:
-    - master
-    run_if_changed: 'tests/e2e'
-    optional: true
-    labels:
-      preset-dind-enabled: "true"
-    decorate: true
-    extra_refs:
-    - org: kubernetes
-      repo: kubernetes
-      base_ref: master
-      path_alias: k8s.io/kubernetes
-    decoration_config:
-      timeout: 100m
-    path_alias: k8s.io/kops
-    spec:
-      serviceAccountName: k8s-kops-test
-      containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
-        imagePullPolicy: Always
-        command:
-        - runner.sh
-        args:
-        - ./tests/e2e/scenarios/build/run-test.sh
-        securityContext:
-          privileged: true
-        env:
-        resources:
-          limits:
-            cpu: "4"
-            memory: 6Gi
-          requests:
-            cpu: "4"
-            memory: 6Gi
-    annotations:
-      test.kops.k8s.io/cloud: gce
-      test.kops.k8s.io/distro: u2204
-      test.kops.k8s.io/k8s_version: ci
-      test.kops.k8s.io/kops_channel: alpha
-      testgrid-dashboards: kops-presubmits, presubmits-kops, sig-cluster-lifecycle-kops
-      testgrid-days-of-results: '90'
-      testgrid-tab-name: pull-kops-kubernetes-e2e-ubuntu-gce-build
   - name: pull-kops-e2e-kubernetes-azure
     branches:
     - master
     always_run: false
     labels:
-      preset-service-account: "true"
       preset-kops-azure-cred-wi: "true"
       preset-dind-enabled: "true"
     cluster: k8s-infra-prow-build
@@ -418,7 +354,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -469,7 +405,7 @@ presubmits:
       nodeSelector:
         cloud.google.com/machine-family: c4 # this node type supports nested virtualization
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -502,7 +438,7 @@ presubmits:
       nodeSelector:
         cloud.google.com/machine-family: c4 # this node type supports nested virtualization
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh

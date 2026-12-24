@@ -29,7 +29,7 @@ periodics:
       secret:
         secretName: scale-pull-cache-token
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       volumeMounts:
       - name: cache-secret
         readOnly: true
@@ -49,7 +49,7 @@ periodics:
       - --extract=ci/fast/latest-fast
       - --env=KUBE_CONTROLLER_MANAGER_TEST_ARGS=--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --endpointslice-updates-batch-period=500ms --endpoint-updates-batch-period=500ms
       # Overrides CONTROLLER_MANAGER_TEST_ARGS from preset-e2e-scalability-periodics.
-      - --env=CONTROLLER_MANAGER_TEST_ARGS=--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --contention-profiling --kube-api-qps=100 --kube-api-burst=100
+      - --env=CONTROLLER_MANAGER_TEST_ARGS=--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --kube-api-qps=100 --kube-api-burst=100
       - --gcp-master-image=gci
       - --gcp-node-image=gci
       - --gcp-node-size=e2-small
@@ -85,6 +85,7 @@ periodics:
     preset-kops-scalability-common: "true"
     preset-kops-scalability-gce-common: "true"
     preset-kops-scalability-gce-5000-node: "true"
+    preset-kops-scalability-gce-non-experimental: "true"
   decorate: true
   job_queue_name: "5k-gce-scale-test" # DON'T REMOVE THIS
   decoration_config:
@@ -117,7 +118,7 @@ periodics:
       - key: highmem
         operator: Exists
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       args:
@@ -173,7 +174,7 @@ periodics:
   spec:
     serviceAccountName: prow-build
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       args:

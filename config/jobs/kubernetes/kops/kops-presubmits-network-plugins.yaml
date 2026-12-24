@@ -13,7 +13,6 @@ presubmits:
     optional: false
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     decorate: true
     decoration_config:
@@ -21,7 +20,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -34,7 +33,7 @@ presubmits:
             -v 2 \
             --up --build --down \
             --cloud-provider=aws \
-            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20260714' --channel=alpha --networking=amazonvpc --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge --set=cluster.spec.networking.amazonVPC.env=ENABLE_PREFIX_DELEGATION=true --set=cluster.spec.networking.amazonVPC.env=MINIMUM_IP_TARGET=80 --set=cluster.spec.networking.amazonVPC.env=WARM_IP_TARGET=10" \
+            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20261120' --channel=alpha --networking=amazonvpc --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge --set=cluster.spec.networking.amazonVPC.env=ENABLE_PREFIX_DELEGATION=true --set=cluster.spec.networking.amazonVPC.env=MINIMUM_IP_TARGET=80 --set=cluster.spec.networking.amazonVPC.env=WARM_IP_TARGET=10" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -47,10 +46,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -78,7 +73,6 @@ presubmits:
     optional: true
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     decorate: true
     decoration_config:
@@ -86,7 +80,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -99,7 +93,7 @@ presubmits:
             -v 2 \
             --up --build --down \
             --cloud-provider=aws \
-            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20260714' --channel=alpha --networking=amazonvpc --ipv6 --topology=private --bastion --dns=public" \
+            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20261120' --channel=alpha --networking=amazonvpc --ipv6 --topology=private --bastion --dns=public" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -112,10 +106,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -144,7 +134,6 @@ presubmits:
     optional: false
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     decorate: true
     decoration_config:
@@ -152,7 +141,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -165,7 +154,7 @@ presubmits:
             -v 2 \
             --up --build --down \
             --cloud-provider=aws \
-            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20260714' --channel=alpha --networking=calico --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge --set=cluster.spec.networking.calico.wireguardEnabled=false" \
+            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20261120' --channel=alpha --networking=calico --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge --set=cluster.spec.networking.calico.wireguardEnabled=false" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -178,10 +167,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -210,7 +195,6 @@ presubmits:
     optional: false
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-kops-azure-cred-wi: "true"
     decorate: true
     decoration_config:
@@ -219,7 +203,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -244,10 +228,6 @@ presubmits:
         securityContext:
           privileged: true
         env:
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -283,7 +263,7 @@ presubmits:
     spec:
       serviceAccountName: prow-build
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -297,7 +277,7 @@ presubmits:
             --up --build --down \
             --cloud-provider=gce \
             --admin-access=0.0.0.0/0 \
-            --create-args="--image='ubuntu-os-cloud/ubuntu-2404-noble-amd64-v20260807' --channel=alpha --networking=calico --gce-service-account=default" \
+            --create-args="--image='ubuntu-os-cloud/ubuntu-2404-noble-amd64-v20261105' --channel=alpha --networking=calico --gce-service-account=default" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -308,10 +288,6 @@ presubmits:
         securityContext:
           privileged: true
         env:
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -340,7 +316,6 @@ presubmits:
     optional: true
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     decorate: true
     decoration_config:
@@ -348,7 +323,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -361,7 +336,7 @@ presubmits:
             -v 2 \
             --up --build --down \
             --cloud-provider=aws \
-            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20260714' --channel=alpha --networking=calico --ipv6 --topology=private --bastion --dns=public" \
+            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20261120' --channel=alpha --networking=calico --ipv6 --topology=private --bastion --dns=public" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -374,10 +349,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -406,7 +377,6 @@ presubmits:
     optional: false
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     decorate: true
     decoration_config:
@@ -414,7 +384,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -427,7 +397,7 @@ presubmits:
             -v 2 \
             --up --build --down \
             --cloud-provider=aws \
-            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20260714' --channel=alpha --networking=cilium --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge" \
+            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20261120' --channel=alpha --networking=cilium --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -440,10 +410,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -472,7 +438,6 @@ presubmits:
     optional: false
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-kops-azure-cred-wi: "true"
     decorate: true
     decoration_config:
@@ -481,7 +446,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -506,10 +471,6 @@ presubmits:
         securityContext:
           privileged: true
         env:
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -545,7 +506,7 @@ presubmits:
     spec:
       serviceAccountName: prow-build
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -559,7 +520,7 @@ presubmits:
             --up --build --down \
             --cloud-provider=gce \
             --admin-access=0.0.0.0/0 \
-            --create-args="--image='ubuntu-os-cloud/ubuntu-2404-noble-amd64-v20260807' --channel=alpha --networking=cilium --gce-service-account=default" \
+            --create-args="--image='ubuntu-os-cloud/ubuntu-2404-noble-amd64-v20261105' --channel=alpha --networking=cilium --gce-service-account=default" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -570,10 +531,6 @@ presubmits:
         securityContext:
           privileged: true
         env:
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -602,7 +559,6 @@ presubmits:
     optional: true
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     decorate: true
     decoration_config:
@@ -610,7 +566,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -623,7 +579,7 @@ presubmits:
             -v 2 \
             --up --build --down \
             --cloud-provider=aws \
-            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20260714' --channel=alpha --networking=cilium --ipv6 --topology=private --bastion --dns=public" \
+            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20261120' --channel=alpha --networking=cilium --ipv6 --topology=private --bastion --dns=public" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -636,10 +592,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -668,7 +620,6 @@ presubmits:
     optional: false
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     decorate: true
     decoration_config:
@@ -676,7 +627,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -689,7 +640,7 @@ presubmits:
             -v 2 \
             --up --build --down \
             --cloud-provider=aws \
-            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20260714' --channel=alpha --networking=cilium-etcd --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge" \
+            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20261120' --channel=alpha --networking=cilium-etcd --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -702,10 +653,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -741,7 +688,7 @@ presubmits:
     spec:
       serviceAccountName: prow-build
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -755,7 +702,7 @@ presubmits:
             --up --build --down \
             --cloud-provider=gce \
             --admin-access=0.0.0.0/0 \
-            --create-args="--image='ubuntu-os-cloud/ubuntu-2404-noble-amd64-v20260807' --channel=alpha --networking=cilium-etcd --gce-service-account=default" \
+            --create-args="--image='ubuntu-os-cloud/ubuntu-2404-noble-amd64-v20261105' --channel=alpha --networking=cilium-etcd --gce-service-account=default" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -766,10 +713,6 @@ presubmits:
         securityContext:
           privileged: true
         env:
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -798,7 +741,6 @@ presubmits:
     optional: false
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     decorate: true
     decoration_config:
@@ -806,7 +748,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -819,7 +761,7 @@ presubmits:
             -v 2 \
             --up --build --down \
             --cloud-provider=aws \
-            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20260714' --channel=alpha --networking=cilium-eni --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge --set=cluster.spec.networking.cilium.extraConfig=aws-enable-prefix-delegation=true --set=cluster.spec.networking.cilium.extraConfig=ipam-min-allocate=80 --set=cluster.spec.networking.cilium.extraConfig=ipam-pre-allocate=10" \
+            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20261120' --channel=alpha --networking=cilium-eni --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge --set=cluster.spec.networking.cilium.extraConfig=aws-enable-prefix-delegation=true --set=cluster.spec.networking.cilium.extraConfig=ipam-min-allocate=80 --set=cluster.spec.networking.cilium.extraConfig=ipam-pre-allocate=10" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -832,10 +774,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -864,7 +802,6 @@ presubmits:
     optional: true
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     decorate: true
     decoration_config:
@@ -872,7 +809,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -885,7 +822,7 @@ presubmits:
             -v 2 \
             --up --build --down \
             --cloud-provider=aws \
-            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20260714' --channel=alpha --networking=flannel --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge" \
+            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20261120' --channel=alpha --networking=flannel --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -898,10 +835,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -930,7 +863,6 @@ presubmits:
     optional: true
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     decorate: true
     decoration_config:
@@ -938,7 +870,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -951,7 +883,7 @@ presubmits:
             -v 2 \
             --up --build --down \
             --cloud-provider=aws \
-            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20260714' --channel=alpha --networking=kube-router --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge" \
+            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20261120' --channel=alpha --networking=kube-router --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -964,10 +896,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -996,7 +924,6 @@ presubmits:
     optional: false
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     decorate: true
     decoration_config:
@@ -1004,7 +931,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -1017,7 +944,7 @@ presubmits:
             -v 2 \
             --up --build --down \
             --cloud-provider=aws \
-            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20260714' --channel=alpha --networking=kindnet --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge" \
+            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20261120' --channel=alpha --networking=kindnet --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -1030,10 +957,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -1062,7 +985,6 @@ presubmits:
     optional: false
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-kops-azure-cred-wi: "true"
     decorate: true
     decoration_config:
@@ -1071,7 +993,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -1096,10 +1018,6 @@ presubmits:
         securityContext:
           privileged: true
         env:
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -1135,7 +1053,7 @@ presubmits:
     spec:
       serviceAccountName: prow-build
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -1149,7 +1067,7 @@ presubmits:
             --up --build --down \
             --cloud-provider=gce \
             --admin-access=0.0.0.0/0 \
-            --create-args="--image='ubuntu-os-cloud/ubuntu-2404-noble-amd64-v20260807' --channel=alpha --networking=kindnet --gce-service-account=default" \
+            --create-args="--image='ubuntu-os-cloud/ubuntu-2404-noble-amd64-v20261105' --channel=alpha --networking=kindnet --gce-service-account=default" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -1160,10 +1078,6 @@ presubmits:
         securityContext:
           privileged: true
         env:
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -1192,7 +1106,6 @@ presubmits:
     optional: true
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     decorate: true
     decoration_config:
@@ -1200,7 +1113,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -1213,7 +1126,7 @@ presubmits:
             -v 2 \
             --up --build --down \
             --cloud-provider=aws \
-            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20260714' --channel=alpha --networking=kindnet --ipv6 --topology=private --bastion --dns=public" \
+            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20261120' --channel=alpha --networking=kindnet --ipv6 --topology=private --bastion --dns=public" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -1226,10 +1139,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -1258,7 +1167,6 @@ presubmits:
     optional: false
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     decorate: true
     decoration_config:
@@ -1266,7 +1174,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -1279,7 +1187,7 @@ presubmits:
             -v 2 \
             --up --build --down \
             --cloud-provider=aws \
-            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20260714' --channel=alpha --networking=kubenet --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge --topology=public" \
+            --create-args="--image='099720109477/ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20261120' --channel=alpha --networking=kubenet --control-plane-size=c6g.large --node-size=t4g.large,t4g.xlarge --topology=public" \
             --kubernetes-version=https://dl.k8s.io/release/stable.txt \
             --kops-binary-path=/home/prow/go/src/k8s.io/kops/.build/dist/linux/amd64/kops \
             --test=kops \
@@ -1292,10 +1200,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"
@@ -1324,7 +1228,6 @@ presubmits:
     optional: false
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-kops-azure-cred-wi: "true"
     decorate: true
     decoration_config:
@@ -1333,7 +1236,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -1358,10 +1261,6 @@ presubmits:
         securityContext:
           privileged: true
         env:
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         resources:
           limits:
             cpu: "4"

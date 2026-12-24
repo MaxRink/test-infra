@@ -6,14 +6,14 @@ presubmits:
     optional: false
     skip_branches:
     - gh-pages
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
       preset-dind-enabled: "true"
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -39,14 +39,14 @@ presubmits:
     optional: false
     branches:
       - ^release-.*$
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
       preset-dind-enabled: "true"
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -66,20 +66,67 @@ presubmits:
       testgrid-tab-name: test-e2e-external-eks-windows-fips
       description: aws ebs csi driver External Storage tests for Windows fips image on release branch pull requests
       testgrid-num-columns-recent: '30'
+  - name: pull-aws-ebs-csi-driver-test-e2e-external-windows-hostprocess
+    cluster: eks-prow-build-cluster
+    decorate: true
+    optional: false
+    branches:
+      - ^release-.*$
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
+    labels:
+      preset-service-account: "true"
+      preset-dind-enabled: "true"
+      preset-aws-credential-aws-shared-testing: "true"
+    spec: &windows-hostprocess-spec
+      containers:
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
+        command:
+        - runner.sh
+        args:
+        - make
+        - test-e2e-external-windows-hostprocess
+        securityContext:
+          privileged: true
+        resources:
+          limits:
+            cpu: "2"
+            memory: "8Gi"
+          requests:
+            cpu: "2"
+            memory: "8Gi"
+    annotations:
+      testgrid-dashboards: provider-aws-ebs-csi-driver, amazon-ec2-presubmits
+      testgrid-tab-name: test-e2e-external-windows-hostprocess
+      description: Run EBS CSI Windows HostProcess tests on release branch pull requests
+      testgrid-num-columns-recent: '30'
+  - name: pull-aws-ebs-csi-driver-test-e2e-external-windows-hostprocess
+    cluster: eks-prow-build-cluster
+    decorate: true
+    always_run: false
+    optional: true
+    branches:
+      - ^master$
+    labels:
+      preset-service-account: "true"
+      preset-dind-enabled: "true"
+      preset-aws-credential-aws-shared-testing: "true"
+    spec: *windows-hostprocess-spec
+    annotations:
+      description: Run EBS CSI Windows HostProcess tests on master pull requests when triggered with /test
   - name: pull-aws-ebs-csi-driver-test-helm-chart
     cluster: eks-prow-build-cluster
     decorate: true
     optional: false
     skip_branches:
     - gh-pages
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
       preset-dind-enabled: "true"
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -109,7 +156,7 @@ presubmits:
       preset-service-account: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -133,12 +180,12 @@ presubmits:
     optional: false
     skip_branches:
     - gh-pages
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -162,14 +209,14 @@ presubmits:
     optional: false
     skip_branches:
     - gh-pages
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
       preset-dind-enabled: "true"
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -195,14 +242,14 @@ presubmits:
     optional: false
     skip_branches:
     - gh-pages
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
       preset-dind-enabled: "true"
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -228,14 +275,14 @@ presubmits:
     optional: false
     skip_branches:
       - gh-pages
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
       preset-dind-enabled: "true"
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           command:
             - runner.sh
           args:
@@ -261,14 +308,14 @@ presubmits:
     optional: false
     branches:
       - ^release-.*$
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
       preset-dind-enabled: "true"
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           command:
             - runner.sh
           args:
@@ -294,10 +341,10 @@ presubmits:
     optional: false
     branches:
       - ^release-.*$
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           command:
             - runner.sh
           args:
@@ -323,14 +370,14 @@ presubmits:
     optional: false
     branches:
       - ^release-.*$
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
       preset-dind-enabled: "true"
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           command:
             - runner.sh
           args:
@@ -356,14 +403,14 @@ presubmits:
     optional: false
     skip_branches:
       - gh-pages
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
       preset-dind-enabled: "true"
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           command:
             - runner.sh
           args:
@@ -389,14 +436,14 @@ presubmits:
     optional: false
     skip_branches:
       - gh-pages
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
       preset-dind-enabled: "true"
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           command:
             - runner.sh
           args:
@@ -422,14 +469,14 @@ presubmits:
     optional: false
     branches:
       - ^release-.*$
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
       preset-dind-enabled: "true"
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           command:
             - runner.sh
           args:
@@ -455,14 +502,14 @@ presubmits:
     decorate: true
     skip_branches:
       - gh-pages
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
       preset-dind-enabled: "true"
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           command:
             - runner.sh
           args:
@@ -488,14 +535,14 @@ presubmits:
     optional: false
     skip_branches:
     - gh-pages
-    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/"
+    skip_if_only_changed: "^docs/|^examples/|.md$|OWNERS$|^.github/|renovate.json"
     labels:
       preset-service-account: "true"
       preset-dind-enabled: "true"
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:

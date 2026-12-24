@@ -73,7 +73,7 @@ var jobsExemptFromResourceLimits = []*regexp.Regexp{
 	// Also matches the release forks, such as ci-kubernetes-build-1-37.
 	regexp.MustCompile(`^ci-kubernetes-build(-1-\d+)?$`),
 	regexp.MustCompile(`^ci-kubernetes-e2e-(gce|ec2)-scale-(performance|correctness)-[1-9]000(-experimental)?$`),
-	regexp.MustCompile(`^pull-kops-(gce|ec2)-master-scale-(performance|correctness)-[1-9]000$`),
+	regexp.MustCompile(`^pull-kops-(gce|ec2)-master-scale-(performance|correctness)-[1-9]000(-experimental)?$`),
 	regexp.MustCompile(`^pull-kubernetes-(gce|ec2)-master-scale-(performance|correctness)-[1-9]000(-experimental)?$`),
 	regexp.MustCompile(`^pull-perf-tests-(gce|ec2)-master-scale-(performance|correctness)-[1-9]000(-experimental)?$`),
 }
@@ -1363,12 +1363,14 @@ func TestK8sInfraProwBuildJobsCIPolicy(t *testing.T) {
 func TestImagePromotionServiceAccountRestricted(t *testing.T) {
 	const serviceAccount = "k8s-infra-image-promotion"
 	allowed := sets.New("post-k8sio-image-promo", "ci-k8sio-image-promo", "periodic-release-verify-image-signatures")
+	// A periodic may share a postsubmit's name, so the file must match as well.
+	allowedPath := path.Join(*jobConfigPath, "kubernetes", "sig-k8s-infra", "trusted", "releng", "releng-trusted.yaml")
 	for _, job := range allStaticJobs() {
 		if job.Spec == nil || job.Spec.ServiceAccountName != serviceAccount {
 			continue
 		}
-		if !allowed.Has(job.Name) || job.Cluster != "k8s-infra-prow-build-trusted" {
-			t.Errorf("%v: only %v in k8s-infra-prow-build-trusted may run as %s", job.Name, sets.List(allowed), serviceAccount)
+		if !allowed.Has(job.Name) || job.SourcePath != allowedPath || job.Cluster != "k8s-infra-prow-build-trusted" {
+			t.Errorf("%v defined in %s: only %v defined in %s in k8s-infra-prow-build-trusted may run as %s", job.Name, job.SourcePath, sets.List(allowed), allowedPath, serviceAccount)
 		}
 	}
 }
@@ -1582,5 +1584,39 @@ func TestKubernetesProwJobsShouldNotUseDeprecatedScenarios(t *testing.T) {
 	}
 	if jobsToFix > 0 {
 		t.Logf("summary: %v/%v jobs using deprecated scenarios", jobsToFix, len(jobs))
+	}
+}
+
+func TestNoProwIgnore(t *testing.T) {
+	if err := filepath.WalkDir(*jobConfigPath, func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.Name() == cfg.ProwIgnoreFileName {
+			t.Errorf("%s: %s files are not allowed in %s", p, cfg.ProwIgnoreFileName, *jobConfigPath)
+		}
+		return nil
+	}); err != nil {
+		t.Fatalf("error walking %s: %v", *jobConfigPath, err)
+	}
+}
+
+func TestJobConfigFiles(t *testing.T) {
+	if err := filepath.WalkDir(*jobConfigPath, func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if p == *jobConfigPath {
+			return nil
+		}
+		if strings.HasPrefix(d.Name(), "..") {
+			t.Errorf("%s: names starting with .. are not allowed in %s", p, *jobConfigPath)
+		}
+		if !d.IsDir() && !d.Type().IsRegular() {
+			t.Errorf("%s: only regular files and directories are allowed in %s", p, *jobConfigPath)
+		}
+		return nil
+	}); err != nil {
+		t.Fatalf("error walking %s: %v", *jobConfigPath, err)
 	}
 }

@@ -11,22 +11,15 @@ presubmits:
     optional: true
     run_if_changed: 'local-up-cluster'
     labels:
-      preset-service-account: "true"
-      preset-k8s-ssh: "true"
       preset-dind-enabled: "true"
-    cluster: eks-prow-build-cluster
+    cluster: k8s-infra-prow-build
     decorate: true
     decoration_config:
       timeout: 240m
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
-        env:
-        - name: DOCKER_IN_DOCKER_IPV6_ENABLED
-          value: "true"
-        - name: CONTAINER_RUNTIME_ENDPOINT
-          value: "/var/run/docker/containerd/containerd.sock"
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         - /workspace/scenarios/kubernetes_e2e.py
@@ -59,23 +52,16 @@ periodics:
 - name: ci-kubernetes-local-e2e
   interval: 3h
   labels:
-    preset-service-account: "true"
-    preset-k8s-ssh: "true"
     preset-dind-enabled: "true"
     prow.k8s.io/refs.org: kubernetes
     prow.k8s.io/refs.repo: kubernetes
-  cluster: eks-prow-build-cluster
+  cluster: k8s-infra-prow-build
   decorate: true
   decoration_config:
     timeout: 240m
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
-      env:
-      - name: DOCKER_IN_DOCKER_IPV6_ENABLED
-        value: "true"
-      - name: CONTAINER_RUNTIME_ENDPOINT
-        value: "/var/run/docker/containerd/containerd.sock"
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -106,3 +92,4 @@ periodics:
     description: Runs single node conformance tests using kubetest with hack/local-up-cluster.sh
     testgrid-num-failures-to-alert: '1'
     testgrid-alert-stale-results-hours: '24'
+    testgrid-alert-email: davanum@gmail.com

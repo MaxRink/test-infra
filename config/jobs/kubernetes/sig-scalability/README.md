@@ -10,6 +10,7 @@ The Kubernetes Project runs 5000 node clusters to test scalability. These jobs r
 | ec2-master-scale-performance-5000 |  AWS  | Every other day  |  No |  #sig-scalability | 5000 |
 | ec2-dra-with-workload-master-scalability-5000 |  AWS  | Every other day |  No |  #sig-node | 5000 |
 | gce-master-scale-performance-5000-experimental | GCP | Twice a week | Yes | #sig-scalability | 5000 |
+| ec2-master-scale-performance-5000-experimental | AWS | Once a day | Yes | #sig-scalability | 5000 |
 | gce-master-scale-correctness |  GCP  | Every other day  |  No |  #sig-scalability | 2000 |
 | ec2-master-scale-correctness-2000 |  AWS  | Every other day  |  No |  #sig-scalability | 2000 |
 | ec2-dra-with-workload-master-scalability-500 |  AWS  | Once a day |  No |  #sig-node | 500 |
@@ -78,6 +79,8 @@ track. Add new entries at the top.
 
 | Variant | Date | What it does | Owner | Status |
 | --- | --- | --- | --- | --- |
+| `pod-size-30kb` | 2026-11-28 | Stage realistic pod size experiment (`CL2_REALISTIC_POD_SIZE_KB=30`) on the 5k job. | @serathius | Graduated |
+| `pod-size` | 2026-10-28 | Stage realistic pod size experiment (`CL2_REALISTIC_POD_SIZE_KB=20`) on the 5k job. | @Jefftree | Graduated |
 | `informer` | 2026-10-16 | Re-enable the informer latency test (`CL2_ENABLE_INFORMER_LATENCY_TEST=true`, `CL2_INFORMER_RUN_ON_CONTROL_PLANE=true`) on the 5k job. | @Jefftree | Graduated |
 | `restart` | 2026-10-15 | Restart a kube-apiserver instance during the 5k test (`CL2_RESTART_APISERVER=true`) to track watch cache initialization. | @Jefftree | Graduated |
 | `c4d` | 2026-09-30 | Single-replica `c4d-standard-96` control plane (`CONTROL_PLANE_SIZE=c4d-standard-96`) on the 5k job to avoid variance across Intel CPU generations. | @Jefftree | Graduated |

@@ -19,7 +19,7 @@ presubmits:
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -108,7 +108,7 @@ presubmits:
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -118,9 +118,6 @@ presubmits:
         - name: LABEL_FILTER
           value: "Feature: isEmpty && !Slow && !Serial && !Disruptive && !Flaky"
         - name: PARALLEL
-          value: "true"
-        # enable IPV6 in bootstrap image
-        - name: "DOCKER_IN_DOCKER_IPV6_ENABLED"
           value: "true"
         # tell kind CI script to use ipv6
         - name: "IP_FAMILY"
@@ -169,9 +166,6 @@ presubmits:
           value: "Feature: isEmpty && !Slow && !Serial && !Disruptive && !Flaky"
         - name: PARALLEL
           value: "true"
-        # enable IPV6 in bootstrap image
-        - name: "DOCKER_IN_DOCKER_IPV6_ENABLED"
-          value: "true"
         # tell kind CI script to use ipv6
         - name: "IP_FAMILY"
           value: "ipv6"
@@ -205,7 +199,7 @@ presubmits:
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -218,7 +212,7 @@ presubmits:
         - name: RUNTIME_CONFIG
           value: '{"api/alpha":"false", "api/beta":"false"}'
         - name: LABEL_FILTER
-          value: "Conformance && Feature: isEmpty && !Slow && !Disruptive && !Flaky"
+          value: "(Conformance || FutureConformance) && Feature: isEmpty && !Slow && !Disruptive && !Flaky"
         # we need privileged mode in order to do docker in docker
         securityContext:
           privileged: true
@@ -250,7 +244,7 @@ presubmits:
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -263,7 +257,7 @@ presubmits:
         - name: RUNTIME_CONFIG
           value: '{"api/alpha":"false", "api/beta":"false"}'
         - name: LABEL_FILTER
-          value: "Conformance && Feature: isEmpty && !Slow && !Serial && !Disruptive && !Flaky"
+          value: "(Conformance || FutureConformance) && Feature: isEmpty && !Slow && !Serial && !Disruptive && !Flaky"
         - name: PARALLEL
           value: "true"
         # we need privileged mode in order to do docker in docker
@@ -307,7 +301,7 @@ presubmits:
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -355,7 +349,7 @@ presubmits:
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -406,7 +400,7 @@ presubmits:
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -422,7 +416,7 @@ presubmits:
         - name: SKIP
           value: ""
         - name: LABEL_FILTER
-          value: "Conformance && !Deprecated && !Slow && !Serial && !Disruptive && !Flaky"
+          value: "(Conformance || FutureConformance) && !Deprecated && !Slow && !Serial && !Disruptive && !Flaky"
         - name: PARALLEL
           value: "true"
         # we need privileged mode in order to do docker in docker
@@ -457,7 +451,7 @@ presubmits:
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -505,7 +499,7 @@ presubmits:
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -557,7 +551,7 @@ presubmits:
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -574,7 +568,7 @@ presubmits:
         - name: SKIP
           value: ""
         - name: LABEL_FILTER
-          value: "Conformance && !Deprecated && !Slow && !Serial && !Disruptive && !Flaky"
+          value: "(Conformance || FutureConformance) && !Deprecated && !Slow && !Serial && !Disruptive && !Flaky"
         - name: PARALLEL
           value: "true"
         # we need privileged mode in order to do docker in docker
@@ -607,7 +601,7 @@ presubmits:
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -659,7 +653,7 @@ presubmits:
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -677,7 +671,7 @@ presubmits:
         - name: RUNTIME_CONFIG
           value: '{"api/all":"true"}'
         - name: LABEL_FILTER
-          value: "Feature: isSubsetOf OffByDefault && !Deprecated && !Slow && !Disruptive && !Flaky"
+          value: "Feature: isSubsetOf { OffByDefault, MetricsKubeControllerManager, MetricsKubeScheduler, MetricsKubelet } && !Deprecated && !Slow && !Disruptive && !Flaky"
         - name: PARALLEL
           value: "true"
         - name: KUBE_E2E_TEST_ARGS
@@ -715,7 +709,7 @@ presubmits:
     path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -767,7 +761,7 @@ presubmits:
     path_alias: k8s.io/test-infra
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash

@@ -31,14 +31,8 @@ presubmits:
     {%- if ci %}
     interval: 6h
     {%- else %}
-    {%- if legacy_release_testgrid_source %}
-    # Keep this job as the TestGrid source for existing legacy release presubmits.
-    branches:
-    - ^$  # Do not run against any branch in the source repository.
-    {%- else %}
     skip_branches:
     - release-\d+\.\d+  # per-release image
-    {%- endif %}
     always_run: false
     {%- if testinfra %}
     run_if_changed: ^jobs/e2e_node/
@@ -68,22 +62,17 @@ presubmits:
       description: {{description}}
       testgrid-alert-email: {{testgrid_alert_email}}
       {%- if not canary and ( not all_features or presubmit ) %}
-      {%- if legacy_release_testgrid_source %}
-      # Existing release jobs use this TestGrid configuration, but do not fork
-      # this containerd 1.7 job into Kubernetes 1.38 or later releases.
-      fork-per-release: "false"
-      {%- else %}
       fork-per-release: "true"
       {%- if ci %}
       fork-per-release-periodic-interval: 24h
       {%- endif %}
       {#- Only the jobs that download a package need the marker rewritten, and
-          the rules must match how the args are written: the URL and the
-          directory are separate args, so "ci/fast" cannot be spelled as a
-          full URL here. Master keeps ci/fast; only the fork moves to ci. #}
-      {%- if job_type == "node" and ( ci or testinfra ) %}
+          the rules must match how the args are written: the node jobs pass
+          the URL and the directory as separate args and the kind jobs use
+          inline URLs, so "ci/fast" cannot be spelled as a full URL here.
+          Master keeps ci/fast; only the fork moves to ci. #}
+      {%- if ( job_type == "node" and ( ci or testinfra ) ) or ( job_type == "e2e" and ci and not need_kubernetes_repo ) %}
       fork-per-release-replacements: latest-fast.txt -> latest-{% raw %}{{.Version}}{% endraw %}.txt, ci/fast -> ci
-      {%- endif %}
       {%- endif %}
       {%- endif %}
     decorate: true
@@ -110,11 +99,11 @@ presubmits:
     {%- if need_containerd_repo %}
     - org: containerd
       repo: containerd
-      base_ref: release/2.1
+      base_ref: {{containerd_branch}}
     {%- endif %}
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
 
@@ -189,6 +178,13 @@ presubmits:
           {%- endif %}
           major=$(echo "$revision" | sed -e 's/^v\([0-9]*\).*/\1/')
           minor=$(echo "$revision" | sed -e 's/^v[0-9]*\.\([0-9]*\).*/\1/')
+          {%- if canary and kubelet_skew|int > 0 %}
+          previous_minor=$((minor - {{kubelet_skew}}))
+          if [[ $revision == *alpha.0* ]]; then
+              : Treating alpha.0 like previous release because it already gets set on the master branch during code freeze and/or is too similar to the previous release to justify a change in what the jobs test against.
+              previous_minor=$((previous_minor - 1))
+          fi
+          {%- endif %}
           {%- if all_features %}
           # Read declaration and registration names, including aliases to staging constants.
           # Older releases keep versioned specs in a separate file, so accept declarations too.
@@ -202,6 +198,11 @@ presubmits:
           : "Enabling DRA feature(s): ${features[*]}."
           {%- else %}
           features=( )
+          {%- endif %}
+          {%- if canary and kubelet_skew|int > 0 %}
+          if ((major >= 1 && previous_minor >= 37)); then
+            features+=('DRANodeAllocatableResources')
+          fi
           {%- endif %}
           {%- if ci and not need_kubernetes_repo %}
           curl --fail --silent --show-error --location "https://dl.k8s.io/ci/fast/$revision/kubernetes-test-linux-amd64.tar.gz" | tar zxvf -
@@ -253,11 +254,13 @@ presubmits:
 
           # Replace the kubelet binary and restart it, as in https://gist.github.com/aojea/2c94034f8e86d08842e5916231eb3fe1
           # and https://github.com/kubernetes/test-infra/blob/9cccc25265537e8dfa556688cf10754622014424/experiment/compatibility-versions/emulated-version-upgrade.sh#L56-L66.
+          {%- if not canary %}
           previous_minor=$((minor - {{kubelet_skew}}))
           if [[ $revision == *alpha.0* ]]; then
               : Treating alpha.0 like previous release because it already gets set on the master branch during code freeze and/or is too similar to the previous release to justify a change in what the jobs test against.
               previous_minor=$((previous_minor - 1))
           fi
+          {%- endif %}
 
           {%- if ci %}
           # Test with the most recent CI build, doesn't even need to be released yet.
@@ -303,6 +306,9 @@ presubmits:
               docker exec $n systemctl restart kubelet
           done
 
+          # Record the kubelet build after replacing it on all workers.
+          echo "{\"revision\":\"$revision\",\"kubeletRevision\":\"$previous\"}" >"${ARTIFACTS}/metadata.json"
+
           # Running tests which only cover control plane behavior are not useful
           # in a kubelet version skew job. We can filter them out by including
           # only tests which have the DynamicResourceAllocation feature because
@@ -310,7 +316,7 @@ presubmits:
           kubelet_label_filter+=" && Feature: containsAny DynamicResourceAllocation"
           {%- endif %}
 
-          KUBECONFIG=${HOME}/.kube/config ${ginkgo} run --nodes=8 --timeout=24h --silence-skips --force-newlines --no-color {%- if kubelet_skew|int > 0 %} --sem-ver-filter=kubelet=1.$previous_minor {%- endif %} --label-filter="DRA && Feature: isSubsetOf { {% if all_features %}OffByDefault, {% endif -%} DynamicResourceAllocation } {%- if kubelet_skew|int > 0 %}$kubelet_label_filter{%- endif %} && !Flaky {%- if not ci and not allow_slow %} && !Slow {%- endif %}" ${e2e_test} -- -provider=local -report-dir="${ARTIFACTS}" -report-complete-ginkgo -report-complete-junit {%- if all_features %} -logcheck-data-races{%endif%} &
+          KUBECONFIG=${HOME}/.kube/config ${ginkgo} run --nodes=8 --timeout=24h --silence-skips --force-newlines --no-color {%- if kubelet_skew|int > 0 %} --sem-ver-filter=kubelet=1.$previous_minor {%- endif %} --label-filter="(DRA || Invariant) && Feature: isSubsetOf { {% if all_features %}OffByDefault, {% endif -%} DynamicResourceAllocation, MetricsKubeControllerManager, MetricsKubeScheduler, MetricsKubelet } {%- if kubelet_skew|int > 0 %}$kubelet_label_filter{%- endif %} && !Flaky {%- if not ci and not allow_slow %} && !Slow {%- endif %}" ${e2e_test} -- -provider=local -report-dir="${ARTIFACTS}" -report-complete-ginkgo -report-complete-junit {%- if all_features %} -logcheck-data-races{%endif%} &
           GINKGO_E2E_PID=$!
           wait "${GINKGO_E2E_PID}"
         {%- if all_features %}

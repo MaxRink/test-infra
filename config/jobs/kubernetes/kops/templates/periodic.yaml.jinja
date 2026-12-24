@@ -3,15 +3,12 @@
   cron: '{{cron}}'
   labels:
     {%- if cloud == "aws" %}
-    preset-service-account: "true"
     {%- if not boskos_resource_type %}
     preset-k8s-kops-aws-credential: "true"
     {%- endif %}
     {%- elif cloud == "azure" %}
-    preset-service-account: "true"
     preset-kops-azure-cred-wi: "true"
     {%- elif cloud == "do" %}
-    preset-service-account: "true"
     preset-do-credential: "true"
     preset-do-spaces-credential: "true"
     {%- elif not derive_ssh_user %}
@@ -85,9 +82,6 @@
           --kubernetes-feature-gates={{ kubernetes_feature_gates }} \
           {%- endif %}
           --kops-version-marker={{kops_deploy_url}} \
-          {%- if publish_version_marker %}
-          --publish-version-marker={{publish_version_marker}} \
-          {%- endif %}
           --kubernetes-version={{k8s_deploy_url}} \
           {%- if terraform_version %}
           --terraform-version={{terraform_version}} \
@@ -132,8 +126,6 @@
       - name: KUBE_SSH_USER
         value: {{kops_ssh_user}}
       {%- endif %}
-      - name: GINKGO_NO_COLOR
-        value: "TRUE"
       {%- for key, val in env.items() %}
       - name: {{ key }}
         value: "{{ val }}"

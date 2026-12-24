@@ -33,10 +33,6 @@ optional_and_run_if_changed:
       run_if_changed: (^.go-version)|(^build/build-image/)|(^hack/lib/golang.sh)|(^build/common.sh)
     - name: pull-kubernetes-dra-integration
       branches:
-        - release-1.34
-      run_if_changed: /(dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|pkg/apis/resource|api/resource)/.*.go
-    - name: pull-kubernetes-dra-integration
-      branches:
         - release-1.35
       run_if_changed: /(dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|pkg/apis/resource|api/resource)/.*\.(go|yaml)
     - name: pull-kubernetes-dra-integration
@@ -46,6 +42,10 @@ optional_and_run_if_changed:
     - name: pull-kubernetes-dra-integration
       branches:
         - release-1.37
+      run_if_changed: /(dra|e2e_dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|apis/resource|api/resource)/.*\.(go|yaml)
+    - name: pull-kubernetes-dra-integration
+      branches:
+        - release-1.38
       run_if_changed: /(dra|e2e_dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|apis/resource|api/resource)/.*\.(go|yaml)
     - name: pull-kubernetes-dra-integration
       skip_branches:
@@ -105,6 +105,12 @@ optional_and_run_if_changed:
       run_if_changed: ^(test/e2e/network/|pkg/apis/networking|pkg/proxy/nftables/)
     - name: pull-kubernetes-e2e-kind-nftables-ipv6
       run_if_changed: ^(test/e2e/network/|pkg/apis/networking|pkg/proxy/nftables/)
+    - name: pull-kubernetes-e2e-kind-service-serving-signer
+      run_if_changed: ^(cmd/kube-controller-manager/app/(certificates\.go|options/serviceservingsigner\.go)|pkg/controller/certificates/podcertssigner/|test/e2e/auth/service_serving_signer\.go)
+    - name: pull-kubernetes-e2e-kubeadm-kinder-dryrun-latest
+      run_if_changed: ^(cmd\/kubeadm|test\/e2e_kubeadm)\/
+    - name: pull-kubernetes-e2e-kubeadm-kinder-upgrade-latest
+      run_if_changed: ^(cmd\/kubeadm|test\/e2e_kubeadm)\/
     - name: pull-kubernetes-e2e-storage-kind-disruptive
       run_if_changed: ^(pkg\/controller\/volume|pkg\/kubelet\/volumemanager|pkg\/volume|pkg\/util\/mount|test\/e2e\/storage|test\/e2e\/testing-manifests\/storage-csi)
     - name: pull-kubernetes-e2e-storage-kind-vac
@@ -113,10 +119,6 @@ optional_and_run_if_changed:
       run_if_changed: .*windows\.go$|.*windows/.*\.go$
     - name: pull-kubernetes-kind-dra
       branches:
-        - release-1.34
-      run_if_changed: /(dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|pkg/apis/resource|api/resource)/.*.go
-    - name: pull-kubernetes-kind-dra
-      branches:
         - release-1.35
       run_if_changed: /(dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|pkg/apis/resource|api/resource)/.*\.(go|yaml)
     - name: pull-kubernetes-kind-dra
@@ -126,6 +128,10 @@ optional_and_run_if_changed:
     - name: pull-kubernetes-kind-dra
       branches:
         - release-1.37
+      run_if_changed: /(dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|apis/resource|api/resource)/.*\.(go|yaml)
+    - name: pull-kubernetes-kind-dra
+      branches:
+        - release-1.38
       run_if_changed: /(dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|apis/resource|api/resource)/.*\.(go|yaml)
     - name: pull-kubernetes-kind-dra
       skip_branches:
@@ -133,10 +139,6 @@ optional_and_run_if_changed:
       run_if_changed: /(dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|apis/resource|api/resource)/.*\.(go|yaml)
     - name: pull-kubernetes-kind-dra-all
       branches:
-        - release-1.34
-      run_if_changed: /(dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|pkg/apis/resource|api/resource)/.*.go
-    - name: pull-kubernetes-kind-dra-all
-      branches:
         - release-1.35
       run_if_changed: /(dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|pkg/apis/resource|api/resource)/.*\.(go|yaml)
     - name: pull-kubernetes-kind-dra-all
@@ -146,6 +148,10 @@ optional_and_run_if_changed:
     - name: pull-kubernetes-kind-dra-all
       branches:
         - release-1.37
+      run_if_changed: /(dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|apis/resource|api/resource)/.*\.(go|yaml)
+    - name: pull-kubernetes-kind-dra-all
+      branches:
+        - release-1.38
       run_if_changed: /(dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|apis/resource|api/resource)/.*\.(go|yaml)
     - name: pull-kubernetes-kind-dra-all
       skip_branches:
@@ -162,6 +168,10 @@ optional_and_run_if_changed:
     - name: pull-kubernetes-kind-dra-n-1
       branches:
         - release-1.37
+      run_if_changed: /(dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|apis/resource|api/resource)/.*\.(go|yaml)
+    - name: pull-kubernetes-kind-dra-n-1
+      branches:
+        - release-1.38
       run_if_changed: /(dra|dynamicresources|resourceclaim|deviceclass|resourceslice|resourceclaimtemplate|dynamic-resource-allocation|apis/resource|api/resource)/.*\.(go|yaml)
     - name: pull-kubernetes-kind-dra-n-1
       skip_branches:
@@ -185,13 +195,17 @@ optional_and_run_if_changed:
       run_if_changed: (/dra/|/dynamicresources/|/resourceclaim/|/deviceclass/|/resourceslice/|/resourceclaimtemplate/|/dynamic-resource-allocation/|/pkg/apis/resource/|/api/resource/|/test/e2e_node/dra_).*\.(go|yaml)
     - name: pull-kubernetes-node-e2e-containerd-2-1-ubuntu-dra-alpha-beta-features
       run_if_changed: (/dra/|/dynamicresources/|/resourceclaim/|/deviceclass/|/resourceslice/|/resourceclaimtemplate/|/dynamic-resource-allocation/|/pkg/apis/resource/|/api/resource/|/test/e2e_node/dra_).*\.(go|yaml)
+    - name: pull-kubernetes-node-e2e-containerd-2-4-ubuntu-dra
+      run_if_changed: (/dra/|/dynamicresources/|/resourceclaim/|/deviceclass/|/resourceslice/|/resourceclaimtemplate/|/dynamic-resource-allocation/|pkg/apis/resource/|/api/resource/|test/e2e_node/dra_).*\.(go|yaml)
+    - name: pull-kubernetes-node-e2e-containerd-2-4-ubuntu-dra-alpha-beta-features
+      run_if_changed: (/dra/|/dynamicresources/|/resourceclaim/|/deviceclass/|/resourceslice/|/resourceclaimtemplate/|/dynamic-resource-allocation/|pkg/apis/resource/|/api/resource/|test/e2e_node/dra_).*\.(go|yaml)
     - name: pull-kubernetes-node-kubelet-credential-provider
       run_if_changed: ^(pkg\/credentialprovider\/|test\/e2e_node\/plugins\/gcp-credential-provider)
     - name: pull-kubernetes-node-kubelet-serial-containerd
       run_if_changed: ^test/e2e_node/
     - name: pull-kubernetes-node-kubelet-serial-containerd-slow
       run_if_changed: ^test/e2e_node/
-    - name: pull-kubernetes-unit-windows-master
-      run_if_changed: .*windows\.go$|pkg/kubelet/.*
+    - name: pull-kubernetes-test-modules-with-minimum-go
+      run_if_changed: ^(\.go-version|go\.(mod|work)|staging/src/k8s\.io/[^/]+/go\.mod|staging/test/|hack/update-vendor\.sh)
     - name: pull-publishing-bot-validate
       run_if_changed: ^staging/publishing.*$

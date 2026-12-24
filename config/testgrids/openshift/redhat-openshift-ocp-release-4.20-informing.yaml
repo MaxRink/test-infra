@@ -127,6 +127,33 @@ dashboards:
       - key: comment
         value: 'test: <test-name> failed, see job: <link>'
       url: https://bugzilla.redhat.com/enter_bug.cgi
+    name: periodic-ci-openshift-multiarch-main-nightly-4.20-e2e-agent-ibmz-sno
+    open_bug_template:
+      url: https://github.com/openshift/origin/issues/
+    open_test_template:
+      url: https://prow.ci.openshift.org/view/gs/<gcs_prefix>/<changelist>
+    results_url_template:
+      url: https://prow.ci.openshift.org/job-history/<gcs_prefix>
+    test_group_name: periodic-ci-openshift-multiarch-main-nightly-4.20-e2e-agent-ibmz-sno
+  - base_options: width=10&exclude-filter-by-regex=Monitor%5Cscluster&exclude-filter-by-regex=%5Eoperator.Run%20template.*container%20test%24
+    code_search_path: https://github.com/openshift/origin/search
+    code_search_url_template:
+      url: https://github.com/openshift/origin/compare/<start-custom-0>...<end-custom-0>
+    file_bug_template:
+      options:
+      - key: classification
+        value: Red Hat
+      - key: product
+        value: OpenShift Container Platform
+      - key: cf_internal_whiteboard
+        value: buildcop
+      - key: short_desc
+        value: 'test: <test-name>'
+      - key: cf_environment
+        value: 'test: <test-name>'
+      - key: comment
+        value: 'test: <test-name> failed, see job: <link>'
+      url: https://bugzilla.redhat.com/enter_bug.cgi
     name: periodic-ci-openshift-multiarch-main-nightly-4.20-install-analysis-all-multi-p-p
     open_bug_template:
       url: https://github.com/openshift/origin/issues/
@@ -748,33 +775,6 @@ dashboards:
       - key: comment
         value: 'test: <test-name> failed, see job: <link>'
       url: https://bugzilla.redhat.com/enter_bug.cgi
-    name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ibmcloud-ovn-multi-x-xz
-    open_bug_template:
-      url: https://github.com/openshift/origin/issues/
-    open_test_template:
-      url: https://prow.ci.openshift.org/view/gs/<gcs_prefix>/<changelist>
-    results_url_template:
-      url: https://prow.ci.openshift.org/job-history/<gcs_prefix>
-    test_group_name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ibmcloud-ovn-multi-x-xz
-  - base_options: width=10&exclude-filter-by-regex=Monitor%5Cscluster&exclude-filter-by-regex=%5Eoperator.Run%20template.*container%20test%24
-    code_search_path: https://github.com/openshift/origin/search
-    code_search_url_template:
-      url: https://github.com/openshift/origin/compare/<start-custom-0>...<end-custom-0>
-    file_bug_template:
-      options:
-      - key: classification
-        value: Red Hat
-      - key: product
-        value: OpenShift Container Platform
-      - key: cf_internal_whiteboard
-        value: buildcop
-      - key: short_desc
-        value: 'test: <test-name>'
-      - key: cf_environment
-        value: 'test: <test-name>'
-      - key: comment
-        value: 'test: <test-name> failed, see job: <link>'
-      url: https://bugzilla.redhat.com/enter_bug.cgi
     name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-agent-remote-libvirt-multi-z-z
     open_bug_template:
       url: https://github.com/openshift/origin/issues/
@@ -856,14 +856,14 @@ dashboards:
       - key: comment
         value: 'test: <test-name> failed, see job: <link>'
       url: https://bugzilla.redhat.com/enter_bug.cgi
-    name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-xz
+    name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-z
     open_bug_template:
       url: https://github.com/openshift/origin/issues/
     open_test_template:
       url: https://prow.ci.openshift.org/view/gs/<gcs_prefix>/<changelist>
     results_url_template:
       url: https://prow.ci.openshift.org/job-history/<gcs_prefix>
-    test_group_name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-xz
+    test_group_name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-z
   - base_options: width=10&exclude-filter-by-regex=Monitor%5Cscluster&exclude-filter-by-regex=%5Eoperator.Run%20template.*container%20test%24
     code_search_path: https://github.com/openshift/origin/search
     code_search_url_template:
@@ -883,14 +883,14 @@ dashboards:
       - key: comment
         value: 'test: <test-name> failed, see job: <link>'
       url: https://bugzilla.redhat.com/enter_bug.cgi
-    name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-z
+    name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-zx
     open_bug_template:
       url: https://github.com/openshift/origin/issues/
     open_test_template:
       url: https://prow.ci.openshift.org/view/gs/<gcs_prefix>/<changelist>
     results_url_template:
       url: https://prow.ci.openshift.org/job-history/<gcs_prefix>
-    test_group_name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-z
+    test_group_name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-zx
   - base_options: width=10&exclude-filter-by-regex=Monitor%5Cscluster&exclude-filter-by-regex=%5Eoperator.Run%20template.*container%20test%24
     code_search_path: https://github.com/openshift/origin/search
     code_search_url_template:
@@ -3223,6 +3223,8 @@ test_groups:
   name: periodic-ci-RedHatQE-interop-testing-master-cnv-odf-ocp-4.20-lp-interop-cnv-odf-tests-aws-ipi-ocp420-fips
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-RedHatQE-interop-testing-master-cnv-odf-ocp-4.20-lp-interop-cr-cnv-component-readiness-aws-ipi-ocp420
   name: periodic-ci-RedHatQE-interop-testing-master-cnv-odf-ocp-4.20-lp-interop-cr-cnv-component-readiness-aws-ipi-ocp420
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-multiarch-main-nightly-4.20-e2e-agent-ibmz-sno
+  name: periodic-ci-openshift-multiarch-main-nightly-4.20-e2e-agent-ibmz-sno
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-multiarch-main-nightly-4.20-install-analysis-all-multi-p-p
   name: periodic-ci-openshift-multiarch-main-nightly-4.20-install-analysis-all-multi-p-p
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-multiarch-main-nightly-4.20-install-analysis-all-ppc64le
@@ -3286,18 +3288,16 @@ test_groups:
   name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-gcp-ovn-multi-x-x-to-a-x
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ibmcloud-ovn-multi-x-px
   name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ibmcloud-ovn-multi-x-px
-- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ibmcloud-ovn-multi-x-xz
-  name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ibmcloud-ovn-multi-x-xz
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-agent-remote-libvirt-multi-z-z
   name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-agent-remote-libvirt-multi-z-z
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-agent-remote-s2s-libvirt-multi-p-p
   name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-agent-remote-s2s-libvirt-multi-p-p
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-powervs-capi-multi-p-p
   name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-powervs-capi-multi-p-p
-- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-xz
-  name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-xz
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-z
   name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-z
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-zx
+  name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-multi-z-zx
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-s390x
   name: periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-libvirt-s390x
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-multiarch-main-nightly-4.20-ocp-e2e-ovn-remote-s2s-libvirt-multi-p-p
@@ -3411,11 +3411,9 @@ test_groups:
 - days_of_results: 60
   gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-ci-4.20-e2e-azure-ovn-upgrade-out-of-change
   name: periodic-ci-openshift-release-main-ci-4.20-e2e-azure-ovn-upgrade-out-of-change
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-ci-4.20-e2e-gcp-ovn
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-ci-4.20-e2e-gcp-ovn
   name: periodic-ci-openshift-release-main-ci-4.20-e2e-gcp-ovn
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-ci-4.20-e2e-gcp-ovn-upgrade
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-ci-4.20-e2e-gcp-ovn-upgrade
   name: periodic-ci-openshift-release-main-ci-4.20-e2e-gcp-ovn-upgrade
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-ci-4.20-e2e-vsphere-ovn-upgrade
   name: periodic-ci-openshift-release-main-ci-4.20-e2e-vsphere-ovn-upgrade
@@ -3425,53 +3423,40 @@ test_groups:
 - days_of_results: 60
   gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-ci-4.20-upgrade-from-stable-4.19-e2e-azure-ovn-upgrade
   name: periodic-ci-openshift-release-main-ci-4.20-upgrade-from-stable-4.19-e2e-azure-ovn-upgrade
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-ci-4.20-upgrade-from-stable-4.19-e2e-gcp-ovn-rt-upgrade
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-ci-4.20-upgrade-from-stable-4.19-e2e-gcp-ovn-rt-upgrade
   name: periodic-ci-openshift-release-main-ci-4.20-upgrade-from-stable-4.19-e2e-gcp-ovn-rt-upgrade
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-ci-4.20-upgrade-from-stable-4.19-e2e-gcp-ovn-upgrade
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-ci-4.20-upgrade-from-stable-4.19-e2e-gcp-ovn-upgrade
   name: periodic-ci-openshift-release-main-ci-4.20-upgrade-from-stable-4.19-e2e-gcp-ovn-upgrade
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-ci-4.20-upgrade-from-stable-4.19-e2e-vsphere-ovn-upgrade
   name: periodic-ci-openshift-release-main-ci-4.20-upgrade-from-stable-4.19-e2e-vsphere-ovn-upgrade
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-console-aws
   name: periodic-ci-openshift-release-main-nightly-4.20-console-aws
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-csi
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-csi
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-csi
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-cgroupsv2
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-cgroupsv2
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-cgroupsv2
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-fips
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-fips
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-fips
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-proxy
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-proxy
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-single-node
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-single-node
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-single-node
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-single-node-csi
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-single-node-csi
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-single-node-csi
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-single-node-serial
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-single-node-serial
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-single-node-serial
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-upgrade-fips
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-upgrade-fips
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-upgrade-fips
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-upi
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-upi
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-aws-ovn-upi
 - days_of_results: 60
   gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-azure-csi
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-azure-csi
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-gcp-ovn-csi
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-gcp-ovn-csi
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-gcp-ovn-csi
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-gcp-ovn-rt
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-gcp-ovn-rt
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-gcp-ovn-rt
-- days_of_results: 60
-  gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-gcp-ovn-serial
+- gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-gcp-ovn-serial
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-gcp-ovn-serial
 - gcs_prefix: test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-4.20-e2e-metal-ipi-ovn-dualstack
   name: periodic-ci-openshift-release-main-nightly-4.20-e2e-metal-ipi-ovn-dualstack

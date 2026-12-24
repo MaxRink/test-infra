@@ -6,14 +6,14 @@ presubmits:
     path_alias: sigs.k8s.io/kwok
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      testgrid-dashboards: sig-scheduling-kwok, sig-scheduling-kwok-presubmits
       testgrid-tab-name: pull-kwok-verify-main
     branches:
     - ^main$
     always_run: true
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         resources:
@@ -31,14 +31,14 @@ presubmits:
     path_alias: sigs.k8s.io/kwok
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      testgrid-dashboards: sig-scheduling-kwok, sig-scheduling-kwok-presubmits
       testgrid-tab-name: pull-kwok-build-main
     branches:
     - ^main$
     always_run: true
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         resources:
@@ -56,14 +56,14 @@ presubmits:
     path_alias: sigs.k8s.io/kwok
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      testgrid-dashboards: sig-scheduling-kwok, sig-scheduling-kwok-presubmits
       testgrid-tab-name: pull-kwok-unit-test-main
     branches:
     - ^main$
     always_run: true
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         resources:
@@ -81,7 +81,7 @@ presubmits:
     path_alias: sigs.k8s.io/kwok
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      testgrid-dashboards: sig-scheduling-kwok, sig-scheduling-kwok-presubmits
       testgrid-tab-name: pull-kwok-e2e-test-main
     labels:
       preset-dind-enabled: "true"
@@ -90,7 +90,7 @@ presubmits:
     always_run: true
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         resources:

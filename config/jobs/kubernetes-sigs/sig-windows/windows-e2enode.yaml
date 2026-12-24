@@ -15,7 +15,7 @@ periodics:
   spec:
     serviceAccountName: azure
     containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
           - "runner.sh"
           - "./scripts/ci-k8s-e2e-node-test.sh"
@@ -59,11 +59,11 @@ presubmits:
           path_alias: sigs.k8s.io/windows-testing
           workdir: true
       path_alias: k8s.io/kubernetes
-      run_if_changed: '.*windows\.go$|.*windows/.*\.go$'
+      # run_if_changed: '.*windows\.go$|.*windows/.*\.go$'
       spec:
         serviceAccountName: azure
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - "runner.sh"
               - "./scripts/ci-k8s-e2e-node-test.sh"
@@ -103,7 +103,7 @@ presubmits:
       spec:
         serviceAccountName: azure
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - "runner.sh"
               - "./scripts/ci-k8s-e2e-node-test.sh"

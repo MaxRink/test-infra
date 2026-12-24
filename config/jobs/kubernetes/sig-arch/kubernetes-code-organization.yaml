@@ -20,7 +20,7 @@ presubmits:
       path_alias: k8s.io/test-infra
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -69,7 +69,7 @@ presubmits:
         runAsUser: 2001
         runAsGroup: 2010
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         securityContext:
           allowPrivilegeEscalation: false
         command:
@@ -111,7 +111,7 @@ presubmits:
       path_alias: k8s.io/test-infra
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
         command:
         - wrapper.sh
         - bash
@@ -162,7 +162,7 @@ presubmits:
         runAsUser: 2001
         runAsGroup: 2010
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         securityContext:
           allowPrivilegeEscalation: false
         command:
@@ -184,6 +184,49 @@ presubmits:
       testgrid-tab-name: pull-unit-master-golang-tip
       testgrid-num-failures-to-alert: '10'
       testgrid-alert-stale-results-hours: '24'
+      fork-per-release: "true"
+
+  - name: pull-kubernetes-test-modules-with-minimum-go
+    cluster: k8s-infra-prow-build
+    optional: true
+    always_run: false
+    run_if_changed: '^(\.go-version|go\.(mod|work)|staging/src/k8s\.io/[^/]+/go\.mod|staging/test/|hack/update-vendor\.sh)'
+    decorate: true
+    decoration_config:
+      timeout: 60m
+    skip_branches:
+    - release-\d+\.\d+ # per-release settings
+    path_alias: k8s.io/kubernetes
+    spec:
+      # these tests intentionally do not require root or privileged operations
+      securityContext:
+        runAsUser: 2001
+        runAsGroup: 2010
+      containers:
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
+        securityContext:
+          allowPrivilegeEscalation: false
+        command:
+        - runner.sh
+        args:
+        - bash
+        - -c
+        - |
+          # go runs with default settings, so it needs a writable HOME / GOPATH
+          # for GOCACHE and on-demand toolchain downloads.
+          export HOME="$(mktemp -d)"
+          export GOPATH="${HOME}/go"
+          staging/test/test-modules-with-minimum-go.sh
+        resources:
+          limits:
+            cpu: 4
+            memory: "8Gi"
+          requests:
+            cpu: 4
+            memory: "8Gi"
+    annotations:
+      testgrid-dashboards: sig-arch-code-organization
+      testgrid-tab-name: pull-test-modules-with-minimum-go
       fork-per-release: "true"
 
 periodics:
@@ -212,7 +255,7 @@ periodics:
     path_alias: k8s.io/test-infra
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
       command:
       - wrapper.sh
       - bash
@@ -261,7 +304,7 @@ periodics:
       runAsUser: 2001
       runAsGroup: 2010
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       securityContext:
         allowPrivilegeEscalation: false
       command:
@@ -306,7 +349,7 @@ periodics:
       runAsUser: 2001
       runAsGroup: 2010
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       securityContext:
         allowPrivilegeEscalation: false
       command:
@@ -345,7 +388,7 @@ periodics:
     path_alias: k8s.io/test-infra
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/krte:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/krte:v20261214-ab36433174-master
       command:
       - wrapper.sh
       - bash
@@ -396,7 +439,7 @@ periodics:
       runAsUser: 2001
       runAsGroup: 2010
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       securityContext:
         allowPrivilegeEscalation: false
       command:
@@ -437,7 +480,7 @@ periodics:
       runAsUser: 2001
       runAsGroup: 2010
     containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         securityContext:
           allowPrivilegeEscalation: false
         command:
@@ -488,7 +531,7 @@ periodics:
       runAsUser: 2001
       runAsGroup: 2010
     containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         securityContext:
           allowPrivilegeEscalation: false
         command:
@@ -536,7 +579,7 @@ periodics:
       path_alias: k8s.io/test-infra
   spec:
     containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
           - runner.sh
           - /workspace/scenarios/kubernetes_e2e.py

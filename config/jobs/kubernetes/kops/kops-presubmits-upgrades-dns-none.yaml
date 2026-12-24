@@ -12,7 +12,6 @@ presubmits:
     optional: true
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-k8s-kops-aws-credential: "true"
     max_concurrency: 1
     decorate: true
@@ -21,7 +20,7 @@ presubmits:
     path_alias: k8s.io/kops
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -32,10 +31,6 @@ presubmits:
         env:
         - name: KUBE_SSH_USER
           value: ubuntu
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         - name: KOPS_VERSION_A
           value: "1.35"
         - name: K8S_VERSION_A
@@ -79,7 +74,6 @@ presubmits:
     optional: true
     skip_report: false
     labels:
-      preset-service-account: "true"
       preset-kops-azure-cred-wi: "true"
     max_concurrency: 1
     decorate: true
@@ -89,7 +83,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -100,10 +94,6 @@ presubmits:
         env:
         - name: KOPS_FEATURE_FLAGS
           value: "Azure"
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         - name: KOPS_VERSION_A
           value: "1.35"
         - name: K8S_VERSION_A
@@ -157,7 +147,7 @@ presubmits:
     spec:
       serviceAccountName: prow-build
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         imagePullPolicy: Always
         command:
         - runner.sh
@@ -170,10 +160,6 @@ presubmits:
           value: /etc/ssh-key-secret/ssh-private
         - name: KUBE_SSH_USER
           value: prow
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        - name: GOPATH
-          value: /home/prow/go
         - name: KOPS_VERSION_A
           value: "1.35"
         - name: K8S_VERSION_A

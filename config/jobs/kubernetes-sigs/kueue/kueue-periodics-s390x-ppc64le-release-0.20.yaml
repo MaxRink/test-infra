@@ -3,7 +3,8 @@ periodics:
     name: periodic-kueue-build-s390x-ppc64le-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-build-s390x-ppc64le-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -20,10 +21,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang

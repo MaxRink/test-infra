@@ -1,5 +1,5 @@
 periodics:
-# name convention: integration-<driver>-<container-runtime>-<OS>-<arch>
+# name convention: ci-minikube-<driver>-<container-runtime>-<OS>-<arch>
 - name: ci-minikube-kvm-docker-linux-x86
   cluster: k8s-infra-prow-build
   interval: 24h
@@ -18,7 +18,7 @@ periodics:
     path_alias: k8s.io/minikube
   spec:
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       args:
@@ -29,11 +29,11 @@ periodics:
         privileged: true
       resources:
         requests:
-          memory: 20Gi
-          cpu: 7
+          memory: 2Gi
+          cpu: 2
         limits:
-          memory: 20Gi
-          cpu: 7
+          memory: 2Gi
+          cpu: 2
 - name: ci-minikube-docker-docker-linux-arm
   cluster: k8s-infra-prow-build
   interval: 24h
@@ -54,7 +54,7 @@ periodics:
     nodeSelector:
       kubernetes.io/arch: arm64
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       args:
@@ -64,11 +64,11 @@ periodics:
         privileged: true
       resources:
         requests:
-          memory: 20Gi
-          cpu: 7
+          memory: 16Gi
+          cpu: 4
         limits:
-          memory: 20Gi
-          cpu: 7
+          memory: 16Gi
+          cpu: 4
 - name: ci-minikube-kvm-containerd-linux-x86
   cluster: k8s-infra-prow-build
   interval: 24h
@@ -87,7 +87,7 @@ periodics:
     path_alias: k8s.io/minikube
   spec:
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       args:
@@ -98,11 +98,11 @@ periodics:
         privileged: true
       resources:
         requests:
-          memory: 20Gi
-          cpu: 7
+          memory: 2Gi
+          cpu: 2
         limits:
-          memory: 20Gi
-          cpu: 7
+          memory: 2Gi
+          cpu: 2
 - name: ci-minikube-docker-docker-linux-x86
   cluster: k8s-infra-prow-build
   interval: 24h
@@ -121,7 +121,7 @@ periodics:
     path_alias: k8s.io/minikube
   spec:
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       args:
@@ -132,11 +132,11 @@ periodics:
         privileged: true
       resources:
         requests:
-          memory: 20Gi
-          cpu: 7
+          memory: 16Gi
+          cpu: 4
         limits:
-          memory: 20Gi
-          cpu: 7
+          memory: 16Gi
+          cpu: 4
 - name: ci-minikube-docker-containerd-linux-x86
   cluster: k8s-infra-prow-build
   interval: 24h
@@ -155,7 +155,7 @@ periodics:
     path_alias: k8s.io/minikube
   spec:
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       args:
@@ -166,11 +166,11 @@ periodics:
         privileged: true
       resources:
         requests:
-          memory: 20Gi
-          cpu: 7
+          memory: 16Gi
+          cpu: 4
         limits:
-          memory: 20Gi
-          cpu: 7
+          memory: 16Gi
+          cpu: 4
 - name: ci-minikube-none-docker-linux-x86
   cluster: k8s-infra-prow-build
   interval: 24h
@@ -189,7 +189,7 @@ periodics:
     path_alias: k8s.io/minikube
   spec:
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       args:
@@ -200,8 +200,8 @@ periodics:
         privileged: true
       resources:
         requests:
-          memory: 20Gi
-          cpu: 7
+          memory: 2Gi
+          cpu: 2
         limits:
-          memory: 20Gi
-          cpu: 7
+          memory: 2Gi
+          cpu: 2

@@ -6,14 +6,14 @@ presubmits:
     path_alias: sigs.k8s.io/scheduler-library
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      testgrid-dashboards: sig-scheduling-scheduler-library
       testgrid-tab-name: pull-scheduler-library-verify-main
     branches:
     - ^main$
     always_run: true
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         resources:
           requests:
             memory: "8Gi"
@@ -31,14 +31,14 @@ presubmits:
     path_alias: sigs.k8s.io/scheduler-library
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      testgrid-dashboards: sig-scheduling-scheduler-library
       testgrid-tab-name: pull-scheduler-library-test-integration-main
     branches:
     - ^main$
     always_run: true
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         resources:
           requests:
             memory: "4Gi"

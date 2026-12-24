@@ -10,7 +10,7 @@ presubmits:
     - ^main$
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
         - "./scripts/ci-test.sh"
         resources:
@@ -33,7 +33,7 @@ presubmits:
     - ^main$
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
         - "./scripts/ci-build.sh"
         resources:
@@ -56,7 +56,7 @@ presubmits:
     - ^main$
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
         - make
         args:
@@ -87,7 +87,7 @@ presubmits:
     - ^main$
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
           - "runner.sh"
           - "./scripts/ci-e2e.sh"
@@ -119,7 +119,7 @@ presubmits:
     - ^main$
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
           - "runner.sh"
           - "./scripts/ci-e2e.sh"
@@ -155,7 +155,7 @@ presubmits:
       timeout: 5h
     spec:
       containers:
-        - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
           args:
             - runner.sh
             - "./scripts/ci-e2e.sh"
@@ -175,6 +175,46 @@ presubmits:
     annotations:
       testgrid-dashboards: sig-cluster-lifecycle-cluster-api-provider-digitalocean
       testgrid-tab-name: capdo-pr-e2e-upgrade
+  - name: pull-cluster-api-provider-digitalocean-e2e-clusterctl-upgrade
+    labels:
+      preset-dind-enabled: "true"
+      preset-do-credential: "true"
+    path_alias: "sigs.k8s.io/cluster-api-provider-digitalocean"
+    branches:
+    - ^main$
+    always_run: false
+    optional: true
+    decorate: true
+    cluster: k8s-infra-prow-build
+    decoration_config:
+      timeout: 5h
+    max_concurrency: 1
+    spec:
+      containers:
+        - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
+          args:
+            - runner.sh
+            - "./scripts/ci-e2e.sh"
+          env:
+            - name: GINKGO_FOCUS
+              value: "\\[ClusterctlUpgrade\\]"
+            - name: GINKGO_NODES
+              value: "1"
+            - name: GINKGO_TIMEOUT
+              value: "4h"
+          # we need privileged mode in order to do docker in docker
+          securityContext:
+            privileged: true
+          resources:
+            limits:
+              cpu: 4
+              memory: "7Gi"
+            requests:
+              cpu: 4
+              memory: "7Gi"
+    annotations:
+      testgrid-dashboards: sig-cluster-lifecycle-cluster-api-provider-digitalocean
+      testgrid-tab-name: capdo-pr-e2e-clusterctl-upgrade
   - name: pull-cluster-api-provider-digitalocean-conformance
     always_run: false
     optional: true
@@ -191,7 +231,7 @@ presubmits:
     - ^main$
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
           - "runner.sh"
           - "./scripts/ci-conformance.sh"
@@ -223,7 +263,7 @@ presubmits:
     - ^main$
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
           - "runner.sh"
           - "./scripts/ci-conformance.sh"
@@ -242,40 +282,3 @@ presubmits:
     annotations:
       testgrid-dashboards: sig-cluster-lifecycle-cluster-api-provider-digitalocean
       testgrid-tab-name: capdo-pr-conformance-ci-artifacts
-  - name: pull-cluster-api-provider-digitalocean-capi-e2e-experimental
-    always_run: false
-    optional: true
-    decorate: true
-    cluster: k8s-infra-prow-build
-    path_alias: "sigs.k8s.io/cluster-api-provider-digitalocean"
-    decoration_config:
-      timeout: 5h
-    max_concurrency: 1
-    labels:
-      preset-dind-enabled: "true"
-      preset-do-credential: "true"
-    branches:
-    - ^main$
-    spec:
-      containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
-        command:
-          - "runner.sh"
-          - "./scripts/ci-e2e-experimental.sh"
-        env:
-          - name: "BOSKOS_HOST"
-            value: "boskos.test-pods.svc.cluster.local"
-          - name: GINKGO_FOCUS
-            value: "Cluster API E2E tests"
-        securityContext:
-          privileged: true
-        resources:
-          limits:
-            cpu: 4
-            memory: "7Gi"
-          requests:
-            cpu: 4
-            memory: "7Gi"
-    annotations:
-      testgrid-dashboards: sig-cluster-lifecycle-cluster-api-provider-digitalocean
-      testgrid-tab-name: capdo-pr-capi-e2e-experimental

@@ -13,7 +13,7 @@ presubmits:
     - ^release-1.14$
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         - ./hack/scripts/ci/ci-build.sh
@@ -44,7 +44,7 @@ presubmits:
       - command:
         - runner.sh
         - ./hack/scripts/ci/ci-apidiff.sh
-        image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-1.36
+        image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-1.36
         resources:
           requests:
             cpu: 6000m
@@ -69,7 +69,7 @@ presubmits:
     - ^release-1.14$
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - "runner.sh"
         - ./hack/scripts/ci/ci-verify.sh
@@ -98,7 +98,7 @@ presubmits:
     run_if_changed: '^((api|bootstrap|cmd|config|controllers|controlplane|core|errors|exp|feature|hack|internal|scripts|test|util|webhooks|version)/|main\.go|go\.mod|go\.sum|Dockerfile|Makefile)'
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-1.36
         args:
         - runner.sh
         - ./hack/scripts/ci/ci-test.sh
@@ -124,7 +124,7 @@ presubmits:
     - ^release-1.14$
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-1.36
         args:
         - runner.sh
         - ./hack/scripts/ci/ci-test.sh
@@ -168,7 +168,7 @@ presubmits:
     - ^release-1.14$
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-1.36
         args:
         - runner.sh
         - ./hack/scripts/ci/ci-e2e.sh
@@ -223,7 +223,7 @@ presubmits:
     run_if_changed: '^((api|bootstrap|cmd|config|controllers|controlplane|core|errors|exp|feature|hack|internal|scripts|test|util|webhooks|version)/|main\.go|go\.mod|go\.sum|Dockerfile|Makefile)'
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-1.36
         args:
           - runner.sh
           - ./hack/scripts/ci/ci-e2e.sh
@@ -266,7 +266,7 @@ presubmits:
     path_alias: sigs.k8s.io/cluster-api
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-1.36
         args:
           - runner.sh
           - ./hack/scripts/ci/ci-e2e.sh
@@ -312,7 +312,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-1.36
         args:
           - runner.sh
           - ./hack/scripts/ci/ci-e2e.sh
@@ -322,11 +322,11 @@ presubmits:
           - name: KUBERNETES_VERSION_UPGRADE_FROM
             value: "stable-1.37"
           - name: KUBERNETES_VERSION_UPGRADE_TO
-            value: "ci/latest-1.38"
+            value: "stable-1.38"
           - name: ETCD_VERSION_UPGRADE_TO
-            value: "3.7.0-0"
+            value: "3.7.3-0"
           - name: COREDNS_VERSION_UPGRADE_TO
-            value: "v1.14.6"
+            value: "v1.15.0"
           - name: GINKGO_LABEL_FILTER
             value: "(Conformance && K8s-Upgrade)"
         # we need privileged mode in order to do docker in docker
@@ -362,7 +362,7 @@ presubmits:
     path_alias: sigs.k8s.io/cluster-api
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-1.36
         args:
         - runner.sh
         - ./hack/scripts/ci/ci-e2e.sh
@@ -405,7 +405,7 @@ presubmits:
     path_alias: sigs.k8s.io/cluster-api
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-1.36
         args:
         - runner.sh
         - ./hack/scripts/ci/ci-e2e.sh

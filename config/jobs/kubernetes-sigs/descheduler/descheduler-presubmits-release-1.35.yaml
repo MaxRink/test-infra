@@ -4,7 +4,7 @@ presubmits:
   - name: pull-descheduler-verify-release-1-35
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      testgrid-dashboards: sig-scheduling-descheduler, sig-scheduling-descheduler-presubmits
       testgrid-tab-name: pull-descheduler-verify-release-1.35
     decorate: true
     decoration_config:
@@ -31,7 +31,7 @@ presubmits:
   - name: pull-descheduler-verify-build-release-1-35
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      testgrid-dashboards: sig-scheduling-descheduler, sig-scheduling-descheduler-presubmits
       testgrid-tab-name: pull-descheduler-verify-build-release-1.35
     decorate: true
     decoration_config:
@@ -58,7 +58,7 @@ presubmits:
   - name: pull-descheduler-unit-test-release-1-35
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      testgrid-dashboards: sig-scheduling-descheduler, sig-scheduling-descheduler-presubmits
       testgrid-tab-name: pull-descheduler-unit-test-release-1.35
     decorate: true
     decoration_config:
@@ -86,7 +86,7 @@ presubmits:
   - name: pull-descheduler-test-e2e-k8s-release-1-35-1-35
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      testgrid-dashboards: sig-scheduling-descheduler, sig-scheduling-descheduler-presubmits
       testgrid-tab-name: pull-descheduler-test-e2e-k8s-release-1-35-1.35
     decorate: true
     decoration_config:
@@ -99,7 +99,7 @@ presubmits:
     - release-1.35
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         # generic runner script, handles DIND, bazelrc for caching, etc.
         - runner.sh
@@ -124,7 +124,7 @@ presubmits:
   - name: pull-descheduler-test-e2e-k8s-release-1-35-1-34
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      testgrid-dashboards: sig-scheduling-descheduler, sig-scheduling-descheduler-presubmits
       testgrid-tab-name: pull-descheduler-test-e2e-k8s-release-1-35-1.34
     decorate: true
     decoration_config:
@@ -137,7 +137,7 @@ presubmits:
     - release-1.35
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         # generic runner script, handles DIND, bazelrc for caching, etc.
         - runner.sh
@@ -162,7 +162,7 @@ presubmits:
   - name: pull-descheduler-test-e2e-k8s-release-1-35-1-33
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      testgrid-dashboards: sig-scheduling-descheduler, sig-scheduling-descheduler-presubmits
       testgrid-tab-name: pull-descheduler-test-e2e-k8s-release-1-35-1.33
     decorate: true
     decoration_config:
@@ -175,7 +175,7 @@ presubmits:
     - release-1.35
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         # generic runner script, handles DIND, bazelrc for caching, etc.
         - runner.sh

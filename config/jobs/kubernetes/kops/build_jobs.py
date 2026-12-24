@@ -15,36 +15,20 @@
 # pylint: disable=line-too-long,too-many-branches
 import argparse
 import difflib
-import filecmp
-import hashlib
-import json
-import math
+import itertools
 import os
 import pathlib
 import re
-import shutil
 import sys
 import tempfile
-import yaml
-import jinja2 # pylint: disable=import-error
 
-
-from helpers import ( # pylint: disable=import-error, no-name-in-module
-    build_cron,
-    create_args,
-    aws_distro_images,
-    azure_distro_images,
-    gce_distro_images,
-    aws_distros_ssh_user,
-    k8s_version_info,
-    should_skip_newer_k8s,
-    script_dir,
-    distro_shortener
+from helpers import distro_shortener, script_dir  # pylint: disable=import-error
+from job_rendering import (  # pylint: disable=import-error
+    build_test,
+    presubmit_test,
 )
 
 from build_vars import ( # pylint: disable=import-error, no-name-in-module
-    skip_jobs,
-    image,
     gce_distro_options,
     aws_distro_options,
     k8s_versions,
@@ -71,602 +55,127 @@ CILIUM_ENI_EXTRA_CONFIG_FLAGS = [
     "--set=cluster.spec.networking.cilium.extraConfig=ipam-pre-allocate=10",
 ]
 
-loader = jinja2.FileSystemLoader(searchpath=os.path.join(script_dir, "templates"))
-
-# A helper function to construct the URLs to our marker files
-def marker_updown_green(kops_version):
-    base_url = "https://storage.googleapis.com/k8s-staging-kops/kops/releases/markers"
-    marker_file = "latest-ci-updown-green.txt"
-    if kops_version is None or kops_version == "master":
-        return f"{base_url}/master/{marker_file}"
-    return f"{base_url}/release-{kops_version}/{marker_file}"
-
-##############
-# Build Test #
-##############
-
-# Returns a string representing the periodic prow job and the number of job invocations per week
-def build_test(cloud='aws',
-               distro='u2404',
-               networking='cilium',
-               k8s_version='ci',
-               kops_channel='alpha',
-               kops_version=None,
-               publish_version_marker=None,
-               name_override=None,
-               feature_flags=(),
-               extra_flags=None,
-               extra_dashboards=None,
-               terraform_version=None,
-               test_parallelism=25,
-               test_timeout_minutes=60,
-               test_args=None,
-               skip_regex='',
-               focus_regex=None,
-               runs_per_day=0,
-               scenario=None,
-               env=None,
-               instance_groups_overrides=None,
-               kubernetes_feature_gates=None,
-               build_cluster=None,
-               cluster_name=None,
-               template_path=None,
-               storage_e2e_cred=False,
-               alert_email=None,
-               alert_num_failures=None,
-               job_queue_name=None,
-               presets=None,
-               extra_refs=None,
-               resources=None):
-    # pylint: disable=too-many-statements,too-many-arguments
-    if kops_version is None:
-        kops_deploy_url = marker_updown_green(None)
-    elif kops_version.startswith("https://"):
-        kops_deploy_url = kops_version
-        kops_version = None
-    else:
-        kops_deploy_url = marker_updown_green(kops_version)
-
-    if should_skip_newer_k8s(k8s_version, kops_version):
-        return None
-
-    if extra_flags is None:
-        extra_flags = []
-
-    if instance_groups_overrides is None:
-        instance_groups_overrides = []
-
-    kops_image = None
-    kops_ssh_user = None
-    kops_ssh_key_path = None
-
-    if cloud == 'aws':
-        kops_image = aws_distro_images[distro]
-        kops_ssh_user = aws_distros_ssh_user[distro]
-        if build_cluster is None:
-            build_cluster = 'k8s-infra-kops-prow-build'
-
-    elif cloud == 'gce':
-        kops_image = gce_distro_images[distro]
-        kops_ssh_user = 'prow'
-        kops_ssh_key_path = '/etc/ssh-key-secret/ssh-private'
-        if build_cluster is None:
-            build_cluster = 'k8s-infra-prow-build'
-
-    elif cloud == 'azure':
-        kops_image = azure_distro_images[distro]
-        kops_ssh_user = 'kops'
-        kops_ssh_key_path = '/etc/ssh-key-secret/ssh-private'
-        # Azure runs at reduced parallelism; keep serial jobs (e.g. conformance) as-is.
-        test_parallelism = min(test_parallelism, 20)
-        if build_cluster is None:
-            build_cluster = 'k8s-infra-prow-build'
-
-    elif cloud == 'do':
-        kops_image = None
-        kops_ssh_user = None
-        kops_ssh_key_path = None
-        if build_cluster is None:
-            build_cluster = 'k8s-infra-prow-build'
-
-    validation_wait = None
-    if distro in ('flatcar', 'flatcararm64'):
-        validation_wait = '20m'
-
-    suffix = ""
-    if cloud and cloud != "aws":
-        suffix += "-" + cloud
-    if networking:
-        suffix += "-" + networking.replace('gce', 'ipalias')
-    if distro:
-        suffix += "-" + distro
-    if k8s_version:
-        suffix += "-k" + k8s_version.replace("1.", "")
-    if kops_version:
-        suffix += "-ko" + kops_version.replace("1.", "")
-
-    tab = name_override or (f"kops-grid{suffix}")
-    job_name = f"e2e-{tab}"
-
-    marker, k8s_deploy_url, test_package_url, test_package_dir = k8s_version_info(k8s_version)
-    args = create_args(kops_channel, networking, extra_flags, kops_image, distro)
-
-    node_ig_overrides = ""
-    cp_ig_overrides = ""
-    # if distro == "flatcar":
-    #     # https://github.com/flatcar-linux/Flatcar/issues/220
-    #     node_ig_overrides += "spec.instanceMetadata.httpTokens=optional"
-    #     cp_ig_overrides += "spec.instanceMetadata.httpTokens=optional"
-
-    if tab in skip_jobs:
-        return None
-
-    cron, runs_per_week = build_cron(tab, runs_per_day)
-
-    # Scenario-specific parameters
-    if env is None:
-        env = {}
-
-    derive_ssh_user = (cloud == 'gce'
-                       and kops_version not in ('1.35', '1.36')
-                       and env.get('KOPS_VERSION_A') not in ('1.35', '1.36'))
-
-    tmpl_file = "periodic.yaml.jinja"
-    if scenario is not None:
-        tmpl_file = "periodic-scenario.yaml.jinja"
-        if build_cluster == "k8s-infra-kops-prow-build":
-            env['KOPS_STATE_STORE'] = "s3://k8s-kops-ci-prow-state-store"
-            if 'KOPS_DNS_DOMAIN' not in env:
-                env['KOPS_DNS_DOMAIN'] = "tests-kops-aws.k8s.io"
-        if scenario != "scalability":
-            env['CLOUD_PROVIDER'] = cloud
-        if not derive_ssh_user:
-            env['KUBE_SSH_USER'] = kops_ssh_user
-        if not cluster_name:
-            # scenario scripts often need to reference the cluster name outside of kubetest2-kops.
-            # Since kubetest2-kops defaults to generating one automatically, the easiest way to
-            # reference the cluster name is to just pass it into the script
-            # so it may be used by both kubetest2-kops and the rest of the script.
-            name_hash = hashlib.md5(job_name.encode()).hexdigest()
-            cluster_name = f"e2e-{name_hash[0:10]}-{name_hash[12:17]}"
-            if 'KOPS_DNS_DOMAIN' not in env:
-                env['CLUSTER_NAME'] = cluster_name + ".tests-kops-aws.k8s.io"
-            else:
-                env['CLUSTER_NAME'] = cluster_name + "." + env['KOPS_DNS_DOMAIN']
-        if extra_flags:
-            env['KOPS_EXTRA_FLAGS'] = " ".join(extra_flags)
-
-    tmpl = jinja2.Environment(loader=loader).get_template(tmpl_file)
-    job = tmpl.render(
-        job_name=job_name,
-        cloud=cloud,
-        cron=cron,
-        kops_ssh_user=kops_ssh_user,
-        kops_ssh_key_path=kops_ssh_key_path,
-        create_args=args,
-        cp_ig_overrides=cp_ig_overrides,
-        node_ig_overrides=node_ig_overrides,
-        k8s_deploy_url=k8s_deploy_url,
-        kops_deploy_url=kops_deploy_url,
-        test_parallelism=str(test_parallelism),
-        job_timeout=str(test_timeout_minutes + 30) + 'm',
-        test_timeout=str(test_timeout_minutes) + 'm',
-        marker=marker,
-        template_path=template_path,
-        skip_regex=skip_regex,
-        kops_feature_flags=','.join(feature_flags),
-        terraform_version=terraform_version,
-        test_package_url=test_package_url,
-        test_package_dir=test_package_dir,
-        focus_regex=focus_regex,
-        publish_version_marker=publish_version_marker,
-        validation_wait=validation_wait,
-        image=image,
-        scenario=scenario,
-        env=env,
-        build_cluster=build_cluster,
-        kubernetes_feature_gates=kubernetes_feature_gates,
-        test_args=test_args,
-        cluster_name=cluster_name,
-        storage_e2e_cred=storage_e2e_cred,
-        instance_groups_overrides=instance_groups_overrides,
-        extra_refs=extra_refs,
-        presets=presets,
-        job_queue_name=job_queue_name,
-        derive_ssh_user=derive_ssh_user,
-        resources=resources,
-    )
-
-    spec = {
-        'cloud': cloud,
-        'networking': networking,
-        'distro': distro,
-        'k8s_version': k8s_version,
-        'kops_version': f"{kops_version or 'latest'}",
-        'kops_channel': kops_channel,
-    }
-    if feature_flags:
-        spec['feature_flags'] = ','.join(feature_flags)
-    if extra_flags:
-        spec['extra_flags'] = ' '.join(extra_flags)
-    jsonspec = json.dumps(spec, sort_keys=True)
-
-    dashboards = [
-        'sig-cluster-lifecycle-kops',
-        f"kops-distro-{distro.removesuffix('arm64')}",
-        f"kops-k8s-{k8s_version}",
-        f"kops-{kops_version or 'latest'}",
-    ]
-    if networking:
-        dashboards.append(f"kops-network-{networking}")
-    if cloud == 'gce':
-        dashboards.extend(['kops-gce'])
-    if cloud == 'azure':
-        dashboards.extend(['kops-azure'])
-
-    if extra_dashboards:
-        dashboards.extend(extra_dashboards)
-
-    days_of_results = 90
-    if runs_per_week * days_of_results > 2000:
-        # testgrid has a limit on number of test runs to show for a job
-        days_of_results = math.floor(2000 / runs_per_week)
-    annotations = {
-        'testgrid-dashboards': ', '.join(sorted(dashboards)),
-        'testgrid-days-of-results': str(days_of_results),
-        'testgrid-tab-name': tab,
-    }
-    if alert_email is not None:
-        annotations['testgrid-alert-email'] = alert_email
-    if alert_num_failures is not None:
-        annotations['testgrid-num-failures-to-alert'] = str(alert_num_failures)
-
-    for (k, v) in spec.items():
-        annotations[f"test.kops.k8s.io/{k}"] = v or ""
-
-    extra = yaml.dump({'annotations': annotations}, width=9999, default_flow_style=False)
-
-    output = f"\n# {jsonspec}\n{job.strip()}\n"
-    for line in extra.splitlines():
-        output += f"  {line}\n"
-    return output, runs_per_week
-
-# Returns a string representing a presubmit prow job YAML
-def presubmit_test(branch='master',
-                   cloud='aws',
-                   distro='u2404',
-                   networking='cilium',
-                   k8s_version='stable',
-                   kops_channel='alpha',
-                   name='',
-                   tab_name=None,
-                   feature_flags=(),
-                   extra_flags=None,
-                   extra_dashboards=None,
-                   terraform_version=None,
-                   test_parallelism=25,
-                   test_timeout_minutes=60,
-                   test_args=None,
-                   skip_regex='',
-                   focus_regex=None,
-                   run_if_changed=None,
-                   optional=False,
-                   skip_report=False,
-                   always_run=False,
-                   scenario=None,
-                   artifacts=None,
-                   env=None,
-                   template_path=None,
-                   use_boskos=False,
-                   build_cluster=None,
-                   cluster_name=None,
-                   use_preset_for_account_creds=None,
-                   alert_email=None,
-                   alert_num_failures=None,
-                   instance_groups_overrides=None,
-                   job_queue_name=None,
-                   presets=None,
-                   extra_refs=None,
-                   tolerations=None,
-                   resources=None):
-    # pylint: disable=too-many-statements,too-many-arguments
-    kops_image = None
-    kops_ssh_user = None
-    kops_ssh_key_path = None
-
-    if cloud == 'aws':
-        if distro == "channels":
-            kops_image = None
-            kops_ssh_user = 'ubuntu'
-        else:
-            kops_image = aws_distro_images[distro]
-            kops_ssh_user = aws_distros_ssh_user[distro]
-        if build_cluster is None:
-            build_cluster = 'k8s-infra-kops-prow-build'
-
-    elif cloud == 'azure':
-        kops_image = None
-        kops_ssh_user = 'kops'
-        kops_ssh_key_path = '/etc/ssh-key-secret/ssh-private'
-        test_parallelism = 20
-        if build_cluster is None:
-            build_cluster = 'k8s-infra-prow-build'
-
-    elif cloud == 'gce':
-        kops_image = gce_distro_images[distro]
-        kops_ssh_user = 'prow'
-        kops_ssh_key_path = '/etc/ssh-key-secret/ssh-private'
-        if build_cluster is None:
-            build_cluster = 'k8s-infra-prow-build'
-
-    elif cloud == 'do':
-        kops_image = None
-        kops_ssh_user = None
-        kops_ssh_key_path = None
-        if build_cluster is None:
-            build_cluster = 'k8s-infra-prow-build'
-
-    boskos_resource_type = None
-    if use_boskos:
-        if cloud == 'aws':
-            boskos_resource_type = 'aws-account'
-        else:
-            raise Exception(f"use_boskos not supported on cloud {cloud}")
-
-    if extra_flags is None:
-        extra_flags = []
-
-    if instance_groups_overrides is None:
-        instance_groups_overrides = []
-
-    marker, k8s_deploy_url, test_package_url, test_package_dir = k8s_version_info(k8s_version)
-    args = create_args(kops_channel, networking, extra_flags, kops_image, distro)
-
-    # Scenario-specific parameters
-    if env is None:
-        env = {}
-
-    derive_ssh_user = (cloud == 'gce'
-                       and branch not in ('release-1.33', 'release-1.34', 'release-1.35', 'release-1.36')
-                       and env.get('KOPS_VERSION_A') not in ('1.34', '1.35', '1.36'))
-
-    tmpl_file = "presubmit.yaml.jinja"
-    if scenario is not None:
-        tmpl_file = "presubmit-scenario.yaml.jinja"
-        if scenario != "scalability":
-            env['CLOUD_PROVIDER'] = cloud
-        if extra_flags:
-            env['KOPS_EXTRA_FLAGS'] = " ".join(extra_flags)
-
-    tmpl = jinja2.Environment(loader=loader).get_template(tmpl_file)
-    job = tmpl.render(
-        job_name=name,
-        branch=branch,
-        cloud=cloud,
-        kops_ssh_key_path=kops_ssh_key_path,
-        kops_ssh_user=kops_ssh_user,
-        create_args=args,
-        k8s_deploy_url=k8s_deploy_url,
-        test_parallelism=str(test_parallelism),
-        job_timeout=str(test_timeout_minutes + 30) + 'm',
-        test_timeout=str(test_timeout_minutes) + 'm',
-        marker=marker,
-        skip_regex=skip_regex,
-        kops_feature_flags=','.join(feature_flags),
-        terraform_version=terraform_version,
-        test_package_url=test_package_url,
-        test_package_dir=test_package_dir,
-        focus_regex=focus_regex,
-        run_if_changed=run_if_changed,
-        optional='true' if optional else 'false',
-        skip_report='true' if skip_report else 'false',
-        always_run='true' if always_run else 'false',
-        image=image,
-        scenario=scenario,
-        artifacts=artifacts,
-        env=env,
-        template_path=template_path,
-        boskos_resource_type=boskos_resource_type,
-        use_preset_for_account_creds=use_preset_for_account_creds,
-        presets=presets,
-        build_cluster=build_cluster,
-        test_args=test_args,
-        cluster_name=cluster_name,
-        instance_groups_overrides=instance_groups_overrides,
-        extra_refs=extra_refs,
-        job_queue_name=job_queue_name,
-        derive_ssh_user=derive_ssh_user,
-        tolerations=tolerations,
-        resources=resources,
-    )
-
-    spec = {
-        'cloud': cloud,
-        'networking': networking,
-        'distro': distro,
-        'k8s_version': k8s_version,
-        'kops_channel': kops_channel,
-    }
-    if feature_flags:
-        spec['feature_flags'] = ','.join(feature_flags)
-    if extra_flags:
-        spec['extra_flags'] = ' '.join(extra_flags)
-    jsonspec = json.dumps(spec, sort_keys=True)
-
-    dashboards = [
-        'presubmits-kops',
-        'kops-presubmits',
-        'sig-cluster-lifecycle-kops',
-    ]
-    if extra_dashboards:
-        dashboards.extend(extra_dashboards)
-
-    annotations = {
-        'testgrid-dashboards': ', '.join(sorted(dashboards)),
-        'testgrid-days-of-results': '90',
-        'testgrid-tab-name': tab_name or name,
-    }
-    if alert_email is not None:
-        annotations['testgrid-alert-email'] = alert_email
-    if alert_num_failures is not None:
-        annotations['testgrid-num-failures-to-alert'] = str(alert_num_failures)
-
-    for (k, v) in spec.items():
-        annotations[f"test.kops.k8s.io/{k}"] = v or ""
-
-    extra = yaml.dump({'annotations': annotations}, width=9999, default_flow_style=False)
-
-    output = f"\n  # {jsonspec}{job}\n"
-    for line in extra.splitlines():
-        output += f"    {line}\n"
-    return output
 
 
+_NETWORKING_ALIASES = {'amazon-vpc': 'amazonvpc', 'kuberouter': 'kube-router'}
+
+
+def _aws_network_flags(networking, *, disable_calico_wireguard=False):
+    """Return additional AWS flags for this kOps networking mode."""
+    networking = _NETWORKING_ALIASES.get(networking, networking)
+    if networking == 'amazonvpc':
+        return tuple(AMAZON_VPC_ENV_FLAGS)
+    if networking == 'cilium-eni':
+        return tuple(CILIUM_ENI_EXTRA_CONFIG_FLAGS)
+    if networking == 'kubenet':
+        return ('--topology=public',)
+    if networking == 'calico' and disable_calico_wireguard:
+        return ('--set=cluster.spec.networking.calico.wireguardEnabled=false',)
+    return ()
 
 
 ############################
 # kops-periodics-grid.yaml #
 ############################
-# pylint: disable=too-many-statements
+def _nftables_grid_flags(networking):
+    """Return native nftables settings for RHEL 10 and Rocky Linux 10."""
+    flags = ['--set=cluster.spec.kubeProxy.proxyMode=nftables']
+    if networking == 'calico':
+        # Felix loses BGP session state through the nft_compat shim.
+        # https://github.com/kubernetes/kops/issues/17915
+        flags.append('--set=cluster.spec.networking.calico.nftablesMode=Enabled')
+    elif 'cilium' in networking:
+        flags.append('--set=cluster.spec.networking.cilium.enableBPFMasquerade=true')
+    return flags
+
+
+def _aws_grid_flags(networking, distro, kops_version):
+    """Return AWS grid flags, or None for an unsupported combination."""
+    # kOps 1.35 lacks the CCM update that fixes a kubenet route race.
+    # https://github.com/kubernetes/kops/pull/18649
+    if networking == 'kubenet' and kops_version == '1.35':
+        return None
+
+    needs_nftables = 'rhel10' in distro or 'rocky10' in distro
+    if needs_nftables:
+        # These kernels lack xt_comment and xt_conntrack needed by AWS VPC CNI.
+        if networking == 'amazon-vpc':
+            return None
+        # Older kOps releases do not support native nftables in kube-router.
+        if networking == 'kuberouter' and kops_version in ('1.35', '1.36'):
+            return None
+
+    flags = []
+    uses_eni = networking in ('cilium-eni', 'amazon-vpc')
+    if 'arm64' in distro:
+        sizes = 't4g.large,t4g.xlarge' if uses_eni else 'm6g.large,m6g.xlarge'
+        flags.extend([f'--node-size={sizes}', f'--control-plane-size={sizes}'])
+    elif uses_eni:
+        flags.append('--node-size=t3.large')
+
+    flags.extend(_aws_network_flags(networking))
+
+    if needs_nftables:
+        if networking == 'kuberouter':
+            # https://github.com/cloudnativelabs/kube-router/issues/2034
+            flags.append(
+                '--set=cluster.spec.networking.kubeRouter.useNFTablesForNetpol=true'
+            )
+        else:
+            flags.extend(_nftables_grid_flags(networking))
+    return flags
+
+
+def _gce_grid_flags(networking, distro, kops_version):
+    """Return GCE grid flags, or None for an unsupported combination."""
+    # GCE support for cilium-etcd was added in kOps 1.36.
+    if networking == 'cilium-etcd' and kops_version == '1.35':
+        return None
+
+    flags = ['--gce-service-account=default']  # Workaround for test-infra#24747.
+    if 'arm64' in distro:
+        flags.extend([
+            '--node-size=t2a-standard-2',
+            '--control-plane-size=t2a-standard-2',
+            '--zones=us-central1-a',
+        ])
+    if not distro.startswith(('ubuntu', 'cos')):
+        # Images other than Ubuntu and COS need the startup script instead of cloud-init.
+        flags.append('--set=cluster.spec.cloudProvider.gce.useStartupScript=true')
+    if 'rhel10' in distro or 'rocky10' in distro:
+        flags.extend(_nftables_grid_flags(networking))
+    return flags
+
+
 def generate_grid():
+    """Render supported AWS and GCE grid jobs in matrix order."""
+    providers = (
+        ('aws', aws_distro_options, _aws_grid_flags),
+        ('gce', gce_distro_options, _gce_grid_flags),
+    )
+    grid_k8s_versions = [version for version in k8s_versions if version != 'master']
     results = []
-    # pylint: disable=too-many-nested-blocks
-    for networking in network_plugins_periodics['supports_aws']:
-        for distro, kops_versions in aws_distro_options.items():
-            # Ubuntu 26.10 is only tested by the distro jobs for now
-            if distro.startswith('ubuntu2610'):
-                continue
-            for k8s_version in [v for v in k8s_versions if v != 'master']:
-                for kops_version in kops_versions:
-                    networking_arg = networking.replace('amazon-vpc', 'amazonvpc').replace('kuberouter', 'kube-router')
-                    distro_short = distro_shortener(distro)
-                    # The AWS CCM route controller races node registration and
-                    # leaves some nodes without a route, which black-holes pod
-                    # traffic under kubenet. Fixed by pinning CCM to v1.36.1 in
-                    # https://github.com/kubernetes/kops/pull/18649, not backported
-                    # to release-1.35.
-                    if kops_version == '1.35' and networking == 'kubenet':
+    for cloud, distro_options, grid_flags in providers:
+        for networking in network_plugins_periodics[f'supports_{cloud}']:
+            networking_arg = _NETWORKING_ALIASES.get(networking, networking)
+            for distro, kops_versions in distro_options.items():
+                # Ubuntu 26.10 is only tested by the dedicated distro jobs.
+                if distro.startswith('ubuntu2610'):
+                    continue
+                distro_short = distro_shortener(distro)
+                for k8s_version, kops_version in itertools.product(grid_k8s_versions, kops_versions):
+                    extra_flags = grid_flags(networking, distro, kops_version)
+                    if extra_flags is None:
                         continue
-                    extra_flags = []
-                    if 'arm64' in distro:
-                        if networking in ['cilium-eni', 'amazon-vpc']:
-                            extra_flags.extend([
-                                "--node-size=t4g.large,t4g.xlarge",
-                                "--control-plane-size=t4g.large,t4g.xlarge",
-                            ])
-                        else:
-                            extra_flags.extend([
-                                "--node-size=m6g.large,m6g.xlarge",
-                                "--control-plane-size=m6g.large,m6g.xlarge",
-                            ])
-                    elif networking in ['cilium-eni', 'amazon-vpc']:
-                        extra_flags = ['--node-size=t3.large']
-                    if networking == 'amazon-vpc':
-                        extra_flags.extend(AMAZON_VPC_ENV_FLAGS)
-                    # extraConfig field added in kops 1.34; older versions reject the --set.
-                    if networking == 'cilium-eni':
-                        extra_flags.extend(CILIUM_ENI_EXTRA_CONFIG_FLAGS)
-                    if networking == 'kubenet':
-                        extra_flags.extend([
-                            "--topology=public",
-                        ])
-                    if 'rhel10' in distro or 'rocky10' in distro:
-                        if networking == 'kuberouter':
-                            # kube-router's network policy controller enforces policies with
-                            # nftables instead of iptables and ipsets when useNFTablesForNetpol
-                            # is set. https://github.com/cloudnativelabs/kube-router/issues/2034
-                            if kops_version in ('1.35', '1.36'):
-                                continue
-                            extra_flags.extend([
-                                "--set=cluster.spec.networking.kubeRouter.useNFTablesForNetpol=true",
-                            ])
-                        elif networking == 'amazon-vpc':
-                            # RHEL10/Rocky10 kernels removed xt_comment and xt_conntrack modules;
-                            # the AWS VPC CNI requires these for iptables-nft SNAT rules.
-                            continue
-                        elif networking == 'calico':
-                            # https://github.com/kubernetes/kops/issues/17915
-                            # Felix's iptables-nft dataplane goes through the
-                            # nft_compat shim on these distros and loses BGP
-                            # session state; switch Felix to native nftables.
-                            extra_flags.extend([
-                                "--set=cluster.spec.kubeProxy.proxyMode=nftables",
-                                "--set=cluster.spec.networking.calico.nftablesMode=Enabled",
-                            ])
-                        else:
-                            # https://github.com/kubernetes/kops/issues/17915
-                            extra_flags.extend([
-                                "--set=cluster.spec.kubeProxy.proxyMode=nftables",
-                            ])
-                            if 'cilium' in networking:
-                                extra_flags.extend([
-                                    "--set=cluster.spec.networking.cilium.enableBPFMasquerade=true",
-                                ])
-                    results.append(
-                        build_test(cloud="aws",
-                                   distro=distro_short,
-                                   extra_dashboards=['kops-grid'],
-                                   k8s_version=k8s_version,
-                                   kops_version=kops_version,
-                                   networking=networking_arg,
-                                   extra_flags=extra_flags,
-                                   )
-                    )
-
-    for networking in network_plugins_periodics['supports_gce']:
-        for distro, kops_versions in gce_distro_options.items():
-            # Ubuntu 26.10 is only tested by the distro jobs for now
-            if distro.startswith('ubuntu2610'):
-                continue
-            for k8s_version in [v for v in k8s_versions if v != 'master']:
-                for kops_version in kops_versions:
-                    # cilium-etcd + gce support was added in kops 1.36+
-                    if networking == 'cilium-etcd' and kops_version == '1.35':
-                        continue
-                    distro_short = distro_shortener(distro)
-                    extra_flags = ["--gce-service-account=default"] # Workaround for test-infra#24747
-                    if 'arm64' in distro:
-                        extra_flags.extend([
-                            "--node-size=t2a-standard-2",
-                            "--control-plane-size=t2a-standard-2",
-                            "--zones=us-central1-a",
-                        ])
-                    # If we are not using cos or ubuntu, we need to use startup-script
-                    # instead of cloud-init
-                    if not distro.startswith(("ubuntu", "cos")):
-                        extra_flags.extend([
-                            "--set=cluster.spec.cloudProvider.gce.useStartupScript=true"
-                        ])
-                    if 'rhel10' in distro or 'rocky10' in distro:
-                        if networking == 'calico':
-                            # https://github.com/kubernetes/kops/issues/17915
-                            # Felix's iptables-nft dataplane goes through the
-                            # nft_compat shim on these distros and loses BGP
-                            # session state; switch Felix to native nftables.
-                            extra_flags.extend([
-                                "--set=cluster.spec.kubeProxy.proxyMode=nftables",
-                                "--set=cluster.spec.networking.calico.nftablesMode=Enabled",
-                            ])
-                        else:
-                            # https://github.com/kubernetes/kops/issues/17915
-                            extra_flags.extend([
-                                "--set=cluster.spec.kubeProxy.proxyMode=nftables",
-                            ])
-                            if 'cilium' in networking:
-                                extra_flags.extend([
-                                    "--set=cluster.spec.networking.cilium.enableBPFMasquerade=true",
-                                ])
-                    results.append(
-                        build_test(cloud="gce",
-                                   distro=distro_short,
-                                   extra_dashboards=['kops-grid'],
-                                   k8s_version=k8s_version,
-                                   kops_version=kops_version,
-                                   networking=networking,
-                                   extra_flags=extra_flags,
-                                   )
-                    )
-
+                    results.append(build_test(
+                        cloud=cloud,
+                        distro=distro_short,
+                        extra_dashboards=['kops-grid'],
+                        k8s_version=k8s_version,
+                        kops_version=kops_version,
+                        networking=networking_arg,
+                        extra_flags=extra_flags,
+                    ))
     return filter(None, results)
 
 #############################
@@ -1002,13 +511,59 @@ def generate_misc():
                    alert_email="kubernetes-sig-storage-test-failures@googlegroups.com",
                    alert_num_failures=10),
 
+        # [sig-network, @aojea] Experimental jobs for KEP-6313 (NetworkIsolatedPods)
+        # beta CNI compatibility (Cilium and Calico) using a pinned containerd main
+        # build containing containerd/containerd#14265 (POD_NETWORK_ISOLATED).
+        # Pin a commit already superseded on main; ci-containerd-build overwrites
+        # the current HEAD tarball in place every 12h with a new sha256.
+        build_test(name_override="kops-aws-sig-network-isolated-cilium",
+                   cloud="aws",
+                   distro="u2404",
+                   networking="cilium",
+                   k8s_version="ci",
+                   kops_channel="alpha",
+                   kubernetes_feature_gates="NetworkIsolatedPods=true",
+                   extra_flags=[
+                       "--set=cluster.spec.containerd.version=2.4.0-496-g4480c2277",
+                       "--set=cluster.spec.containerd.runc.version=1.5.1",
+                       "--set=cluster.spec.containerd.packages.urlAmd64=https://storage.googleapis.com/k8s-staging-cri-tools/containerd/main/containerd-cni-2.4.0-496-g4480c2277.linux-amd64.tar.gz",
+                       "--set=cluster.spec.containerd.packages.hashAmd64=4421089b00753f1e2c990a0bf9e11805bd49bb9fb51dabb2a9df63b022681630",
+                       "--set=cluster.spec.containerd.packages.urlArm64=https://storage.googleapis.com/k8s-staging-cri-tools/containerd/main/containerd-cni-2.4.0-496-g4480c2277.linux-arm64.tar.gz",
+                       "--set=cluster.spec.containerd.packages.hashArm64=9ef53f921831b9daaca2978371b3f5cf630234a43887059308d300ff7d09dd9c",
+                   ],
+                   focus_regex=r"\[sig-network\]",
+                   skip_regex=r"\[Slow\]|\[Serial\]|\[Disruptive\]|\[Flaky\]|LoadBalancer|IPv6|PerformanceDNS|NetworkingPerformance|SCTP|Ingress|KubeProxy|LocalhostNodePorts|NoSNAT|Traffic.Distribution|Topology.Hints",
+                   test_timeout_minutes=120,
+                   runs_per_day=3,
+                   extra_dashboards=['kops-misc', 'kops-network-plugins']),
+
+        build_test(name_override="kops-aws-sig-network-isolated-calico",
+                   cloud="aws",
+                   distro="u2404",
+                   networking="calico",
+                   k8s_version="ci",
+                   kops_channel="alpha",
+                   kubernetes_feature_gates="NetworkIsolatedPods=true",
+                   extra_flags=[
+                       "--set=cluster.spec.containerd.version=2.4.0-496-g4480c2277",
+                       "--set=cluster.spec.containerd.runc.version=1.5.1",
+                       "--set=cluster.spec.containerd.packages.urlAmd64=https://storage.googleapis.com/k8s-staging-cri-tools/containerd/main/containerd-cni-2.4.0-496-g4480c2277.linux-amd64.tar.gz",
+                       "--set=cluster.spec.containerd.packages.hashAmd64=4421089b00753f1e2c990a0bf9e11805bd49bb9fb51dabb2a9df63b022681630",
+                       "--set=cluster.spec.containerd.packages.urlArm64=https://storage.googleapis.com/k8s-staging-cri-tools/containerd/main/containerd-cni-2.4.0-496-g4480c2277.linux-arm64.tar.gz",
+                       "--set=cluster.spec.containerd.packages.hashArm64=9ef53f921831b9daaca2978371b3f5cf630234a43887059308d300ff7d09dd9c",
+                   ],
+                   focus_regex=r"\[sig-network\]",
+                   skip_regex=r"\[Slow\]|\[Serial\]|\[Disruptive\]|\[Flaky\]|LoadBalancer|IPv6|PerformanceDNS|NetworkingPerformance|SCTP|Ingress|KubeProxy|LocalhostNodePorts|NoSNAT|Traffic.Distribution|Topology.Hints",
+                   test_timeout_minutes=120,
+                   runs_per_day=3,
+                   extra_dashboards=['kops-misc', 'kops-network-plugins']),
+
         # test kube-up to kops jobs migration
         build_test(name_override="ci-kubernetes-kops-cos-gce-canary",
                    cloud="gce",
-                   distro="cos125",
+                   distro="cos129",
                    networking="kindnet",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    extra_flags=[
                        "--set=spec.nodeProblemDetector.enabled=true",
@@ -1024,7 +579,6 @@ def generate_misc():
                    distro="al2023",
                    networking="kubenet",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    extra_flags=[
                        "--set=spec.nodeProblemDetector.enabled=true",
@@ -1040,7 +594,6 @@ def generate_misc():
                    distro="u2204",
                    networking="kubenet",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    extra_flags=[
                        "--set=spec.nodeProblemDetector.enabled=true",
@@ -1054,17 +607,16 @@ def generate_misc():
 
         build_test(name_override="ci-kubernetes-kops-cos-gce-slow-canary",
                    cloud="gce",
-                   distro="cos125",
+                   distro="cos129",
                    networking="kindnet",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    extra_flags=[
                        "--set=spec.networking.networkID=default",
                        "--gce-service-account=default",
                    ],
                    focus_regex=r'\[Slow\]',
-                   skip_regex=r'\[Driver:.gcepd\]|\[Serial\]|\[Disruptive\]|\[Flaky\]|\[Feature:.+\]|\[KubeUp\]',
+                   skip_regex=r'\[Serial\]|\[Disruptive\]|\[Flaky\]|\[Feature:.+\]|\[KubeUp\]',
                    test_timeout_minutes=150,
                    extra_dashboards=["sig-cluster-lifecycle-kubeup-to-kops"],
                    runs_per_day=6),
@@ -1074,24 +626,22 @@ def generate_misc():
                    distro="al2023",
                    networking="kubenet",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    build_cluster="k8s-infra-kops-prow-build",
                    extra_flags=[
                        "--set=spec.packages=nfs-utils",
                    ],
                    focus_regex=r'\[Slow\]',
-                   skip_regex=r'\[Driver:.gcepd\]|\[Serial\]|\[Disruptive\]|\[Flaky\]|\[Feature:.+\]',
+                   skip_regex=r'\[Serial\]|\[Disruptive\]|\[Flaky\]|\[Feature:.+\]',
                    test_timeout_minutes=150,
                    extra_dashboards=["sig-cluster-lifecycle-kubeup-to-kops", "amazon-ec2-kops"],
                    runs_per_day=6),
 
         build_test(name_override="ci-kubernetes-kops-cos-gce-conformance-canary",
                    cloud="gce",
-                   distro="cos125",
+                   distro="cos129",
                    networking="kindnet",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    extra_flags=[
                        "--set=spec.kubeAPIServer.logLevel=4",
@@ -1112,7 +662,6 @@ def generate_misc():
                    distro="al2023",
                    networking="kubenet",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    extra_flags=[
                        "--set=spec.kubeAPIServer.logLevel=4",
@@ -1132,7 +681,6 @@ def generate_misc():
                    distro="al2023",
                    networking="amazonvpc",
                    k8s_version="stable",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    extra_flags=[
                        "--node-size=r5d.xlarge,r5d.2xlarge",
@@ -1155,7 +703,6 @@ def generate_misc():
                    distro="al2023",
                    networking="amazonvpc",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    build_cluster="k8s-infra-kops-prow-build",
                    extra_flags=[
@@ -1179,7 +726,6 @@ def generate_misc():
                    distro="al2023",
                    networking="cilium",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    build_cluster="k8s-infra-kops-prow-build",
                    extra_flags=[
@@ -1200,10 +746,9 @@ def generate_misc():
 
         build_test(name_override="ci-kubernetes-kops-cos-gce-disruptive-canary",
                    cloud="gce",
-                   distro="cos125",
+                   distro="cos129",
                    networking="kindnet",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    extra_flags=[
                        "--node-count=3",
@@ -1221,7 +766,6 @@ def generate_misc():
                    distro="al2023",
                    networking="amazonvpc",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    build_cluster="k8s-infra-kops-prow-build",
                    extra_flags=[
@@ -1235,7 +779,7 @@ def generate_misc():
                        "--set=spec.kubeAPIServer.auditLogPath=/var/log/kube-apiserver-audit.log",
                    ],
                    focus_regex=r'\[Disruptive\]',
-                   skip_regex=r'\[Driver:.gcepd\]|\[Flaky\]|\[Feature:.+\]',
+                   skip_regex=r'\[Flaky\]|\[Feature:.+\]',
                    test_timeout_minutes=500,
                    test_parallelism=1, # serial tests
                    extra_dashboards=["sig-cluster-lifecycle-kubeup-to-kops", "amazon-ec2-kops"],
@@ -1243,10 +787,9 @@ def generate_misc():
 
         build_test(name_override="ci-kubernetes-kops-cos-gce-serial-canary",
                    cloud="gce",
-                   distro="cos125",
+                   distro="cos129",
                    networking="kindnet",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    extra_flags=[
                        "--set=cluster.spec.cloudConfig.manageStorageClasses=false",
@@ -1255,7 +798,7 @@ def generate_misc():
                    ],
                    storage_e2e_cred=True,
                    focus_regex=r'\[Serial\]',
-                   skip_regex=r'\[Driver:.gcepd\]|\[Flaky\]|\[Feature:.+\]|\[KubeUp\]',
+                   skip_regex=r'\[Flaky\]|\[Feature:.+\]|\[KubeUp\]',
                    test_timeout_minutes=600,
                    test_parallelism=1, # serial tests
                    extra_dashboards=["sig-cluster-lifecycle-kubeup-to-kops"],
@@ -1266,7 +809,6 @@ def generate_misc():
                    distro="al2023",
                    networking="kubenet",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    build_cluster="k8s-infra-kops-prow-build",
                    extra_flags=[
@@ -1275,7 +817,7 @@ def generate_misc():
                        "--set=spec.packages=git",
                    ],
                    focus_regex=r'\[Serial\]',
-                   skip_regex=r'\[Driver:.gcepd\]|\[Flaky\]|\[Feature:.+\]',
+                   skip_regex=r'\[Flaky\]|\[Feature:.+\]',
                    test_timeout_minutes=600,
                    test_parallelism=1, # serial tests
                    extra_dashboards=["sig-cluster-lifecycle-kubeup-to-kops", "amazon-ec2-kops"],
@@ -1286,7 +828,6 @@ def generate_misc():
                    distro="al2023",
                    networking="kubenet",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    build_cluster="k8s-infra-kops-prow-build",
                    extra_flags=[
@@ -1306,10 +847,9 @@ def generate_misc():
 
         build_test(name_override="ci-kubernetes-kops-cos-gce-alpha-features",
                    cloud="gce",
-                   distro="cos125",
+                   distro="cos129",
                    networking="kindnet",
                    k8s_version="ci",
-                   kops_version=marker_updown_green("master"),
                    kops_channel="alpha",
                    extra_flags=[
                        "--set=spec.kubeAPIServer.logLevel=4",
@@ -1342,8 +882,6 @@ def generate_misc():
                            extra_dashboards=['kops-misc'],
                            env={
                                'CGROUP_DRIVER': cgroup_driver,
-                               'STRESS_NODE_COUNT': '3',
-                               'STRESS_PHASES': 'fill,probe,throughput-mif:200,throughput-mif:100,throughput-mif:50,fill-pct:80,throughput-mif:50-label:pct80',
                            },
                            resources={
                                'requests': {'cpu': 7, 'memory': '14Gi'},
@@ -1581,33 +1119,23 @@ def generate_presubmits_distros():
 # kops-periodics-network-plugins.yaml #
 #######################################
 def generate_network_plugins():
+    """Render the periodic test for each supported provider and plugin."""
     plugins = network_plugins_periodics['plugins']
     supports_aws = network_plugins_periodics['supports_aws']
     supports_azure = network_plugins_periodics['supports_azure']
     supports_gce = network_plugins_periodics['supports_gce']
     results = []
+    k8s_version = 'stable'
     for plugin in plugins:
-        networking_arg = plugin.replace('amazon-vpc', 'amazonvpc').replace('kuberouter', 'kube-router')
+        networking_arg = _NETWORKING_ALIASES.get(plugin, plugin)
         if plugin in supports_aws:
-            k8s_version = 'stable'
-            distro = 'u2404'
-            extra_flags = ['--node-size=t3.large']
-            if plugin in ['amazon-vpc']:
-                extra_flags += AMAZON_VPC_ENV_FLAGS
-            if plugin == 'cilium-eni':
-                extra_flags += CILIUM_ENI_EXTRA_CONFIG_FLAGS
-            if plugin == 'calico':
-                extra_flags.extend([
-                    "--set=cluster.spec.networking.calico.wireguardEnabled=false",
-                ])
-            if plugin == 'kubenet':
-                extra_flags.extend([
-                    "--topology=public",
-                ])
+            extra_flags = [
+                '--node-size=t3.large',
+                *_aws_network_flags(networking_arg, disable_calico_wireguard=True),
+            ]
             results.append(
                 build_test(
                     cloud="aws",
-                    distro=distro,
                     k8s_version=k8s_version,
                     kops_channel='alpha',
                     name_override=f"kops-aws-cni-{plugin}",
@@ -1621,7 +1149,6 @@ def generate_network_plugins():
             results.append(
                 build_test(
                     cloud="azure",
-                    # distro="ubuntu2404",
                     k8s_version=k8s_version,
                     kops_channel='alpha',
                     feature_flags=['Azure'],
@@ -1632,22 +1159,14 @@ def generate_network_plugins():
                 )
             )
         if plugin in supports_gce:
-            extra_flags = ["--gce-service-account=default"]
-            if 'arm64' in distro:
-                extra_flags.extend([
-                    '--node-size=t2a-standard-2',
-                    '--control-plane-size=t2a-standard-2',
-                    '--zones=us-central1-a',
-                ])
             results.append(
                 build_test(
                     cloud="gce",
-                    # distro="ubuntu2404",
                     k8s_version=k8s_version,
                     kops_channel='alpha',
                     name_override=f"kops-gce-cni-{networking_arg.replace('gce', 'ipalias')}",
                     networking=networking_arg,
-                    extra_flags=extra_flags,
+                    extra_flags=['--gce-service-account=default'],
                     extra_dashboards=['kops-network-plugins'],
                     runs_per_day=8,
                 )
@@ -1915,6 +1434,32 @@ def generate_presubmits_scale():
             },
         ),
         presubmit_test(
+            name='pull-kops-ec2-master-scale-performance-5000-experimental',
+            scenario='scalability',
+            build_cluster='eks-prow-build-cluster',
+            # only helps with setting the right anotation test.kops.k8s.io/networking
+            networking='amazonvpc',
+            always_run=False,
+            optional=True,
+            test_timeout_minutes=450,
+            job_queue_name="5k-aws-scale-test",
+            use_preset_for_account_creds='preset-aws-credential-boskos-scale-001-kops',
+            presets=[
+                'preset-kops-scalability-common',
+                'preset-kops-scalability-ec2-common',
+                'preset-kops-scalability-ec2-5000-node',
+                'preset-kops-scalability-ec2-experimental',
+            ],
+            tolerations=[{
+                'key': 'highmem',
+                'operator': 'Exists',
+            }],
+            resources={
+                'requests': {'cpu': 7, 'memory': '40Gi'},
+                'limits': {'cpu': 7, 'memory': '40Gi'},
+            },
+        ),
+        presubmit_test(
             name='pull-kops-ec2-master-scale-performance-100',
             scenario='scalability',
             build_cluster="eks-prow-build-cluster",
@@ -1959,6 +1504,10 @@ def generate_presubmits_scale():
                 'key': 'highmem',
                 'operator': 'Exists',
             }],
+            resources={
+                'requests': {'cpu': 7, 'memory': '40Gi'},
+                'limits': {'cpu': 7, 'memory': '40Gi'},
+            },
             use_preset_for_account_creds='preset-aws-credential-boskos-scale-001-kops',
             env={'SCALE_SCENARIO': 'correctness'},
             presets=[
@@ -2053,8 +1602,6 @@ def generate_presubmits_scale():
                     test_timeout_minutes=120,
                     env={
                         'CGROUP_DRIVER': cgroup_driver,
-                        'STRESS_NODE_COUNT': '3',
-                        'STRESS_PHASES': 'fill,probe,throughput-mif:200,throughput-mif:100,throughput-mif:50,fill-pct:80,throughput-mif:50-label:pct80',
                     },
                     resources={
                         'requests': {'cpu': 7, 'memory': '14Gi'},
@@ -2157,32 +1704,6 @@ def generate_versions():
         ])
     return results
 
-######################
-# kops-pipeline.yaml #
-######################
-def generate_pipeline():
-    results = []
-    for version in ['master', '1.37', '1.36', '1.35', '1.34']:
-        branch = version if version == 'master' else f"release-{version}"
-        publish_version_marker = f"gs://k8s-staging-kops/kops/releases/markers/{branch}/latest-ci-updown-green.txt"
-        kops_version = f"https://storage.googleapis.com/k8s-staging-kops/kops/releases/markers/{branch}/latest-ci.txt"
-        results.append(
-            build_test(
-                cloud="aws",
-                k8s_version=version.replace('master', 'ci'),
-                kops_version=kops_version,
-                kops_channel='alpha',
-                name_override=f"kops-pipeline-updown-kops-{version.replace('.', '')}",
-                networking='calico',
-                extra_dashboards=['kops-versions'],
-                runs_per_day=24,
-                skip_regex=r'\[Slow\]|\[Serial\]',
-                focus_regex=r'\[k8s.io\]\sNetworking.*\[Conformance\]',
-                publish_version_marker=publish_version_marker,
-            )
-        )
-    return results
-
 
 # kops-presubmits-branch.yaml #
 ######################
@@ -2218,7 +1739,8 @@ def generate_presubmits_branch():
 # kops-presubmits-network-plugins.yaml #
 ########################################
 def generate_presubmits_network_plugins():
-    plugins = network_plugins_presubmits['plugins']
+    """Render presubmits for supported networking modes and IP families."""
+    plugins: dict[str, str] = network_plugins_presubmits['plugins']
     supports_ipv6 = network_plugins_presubmits['supports_ipv6']
     supports_gce = network_plugins_presubmits['supports_gce']
     supports_aws = network_plugins_presubmits['supports_aws']
@@ -2226,35 +1748,17 @@ def generate_presubmits_network_plugins():
     results = []
     for plugin, run_if_changed in plugins.items():
         k8s_version = 'stable'
-        networking_arg = plugin
-        optional = False
-        distro = 'u2404arm64'
+        networking_arg = _NETWORKING_ALIASES.get(plugin, plugin)
         if plugin in supports_aws:
-            if plugin == 'flannel':
-                optional = True
-            if plugin == 'kuberouter':
-                networking_arg = 'kube-router'
-                optional = True
             aws_extra_flags = [
-                "--control-plane-size=c6g.large",
-                "--node-size=t4g.large,t4g.xlarge"
+                '--control-plane-size=c6g.large',
+                '--node-size=t4g.large,t4g.xlarge',
+                *_aws_network_flags(networking_arg, disable_calico_wireguard=True),
             ]
-            if plugin == 'amazonvpc':
-                aws_extra_flags.extend(AMAZON_VPC_ENV_FLAGS)
-            if plugin == 'cilium-eni':
-                aws_extra_flags.extend(CILIUM_ENI_EXTRA_CONFIG_FLAGS)
-            if plugin == 'calico':
-                aws_extra_flags.extend([
-                    "--set=cluster.spec.networking.calico.wireguardEnabled=false",
-                ])
-            if plugin == 'kubenet':
-                aws_extra_flags.extend([
-                    "--topology=public",
-                ])
             results.append(
                 presubmit_test(
                     cloud='aws',
-                    distro=distro,
+                    distro='u2404arm64',
                     k8s_version=k8s_version,
                     kops_channel='alpha',
                     name=f"pull-kops-e2e-cni-{plugin}",
@@ -2262,14 +1766,13 @@ def generate_presubmits_network_plugins():
                     networking=networking_arg,
                     extra_flags=aws_extra_flags,
                     run_if_changed=run_if_changed,
-                    optional=optional,
+                    optional=plugin in ('flannel', 'kuberouter'),
                 )
             )
         if plugin in supports_azure:
             results.append(
                 presubmit_test(
                     cloud='azure',
-                    # distro='ubuntu2404',
                     feature_flags=['Azure'],
                     k8s_version=k8s_version,
                     kops_channel='alpha',
@@ -2283,23 +1786,17 @@ def generate_presubmits_network_plugins():
             results.append(
                 presubmit_test(
                     cloud='gce',
-                    # distro='ubuntu2404',
                     k8s_version=k8s_version,
                     kops_channel='alpha',
                     name=f"pull-kops-e2e-gce-cni-{plugin}",
                     tab_name=f"e2e-gce-cni-{plugin}",
                     networking=networking_arg,
-                    extra_flags=[
-                        f"--gce-service-account=default" # Workaround for test-infra#24747
-                    ],
+                    extra_flags=['--gce-service-account=default'],  # Workaround for test-infra#24747.
                     run_if_changed=run_if_changed,
                     optional=True,
                 )
             )
         if plugin in supports_ipv6:
-            optional = True
-            if plugin == 'amazonvpc':
-                run_if_changed = None
             results.append(
                 presubmit_test(
                     cloud='aws',
@@ -2312,8 +1809,8 @@ def generate_presubmits_network_plugins():
                                  '--bastion',
                                  '--dns=public',
                                  ],
-                    run_if_changed=run_if_changed,
-                    optional=optional,
+                    run_if_changed=None if plugin == 'amazonvpc' else run_if_changed,
+                    optional=True,
                 )
             )
 
@@ -2691,6 +2188,42 @@ def generate_presubmits_e2e():
             extra_flags=["--ipv6", "--topology=private", "--bastion"],
         ),
         presubmit_test(
+            name="pull-kops-kubernetes-e2e-ubuntu-gce-build",
+            run_if_changed=r'^tests/e2e',
+            cloud="gce",
+            scenario="build",
+            extra_refs=[
+                {
+                    'org': 'kubernetes',
+                    'repo': 'kubernetes',
+                    'base_ref': 'master',
+                    'path_alias': 'k8s.io/kubernetes',
+                }
+            ],
+            presets=[
+                'preset-dind-enabled',
+            ]
+        ),
+        presubmit_test(
+            name="pull-kops-kubernetes-e2e-ubuntu-ec2-build",
+            run_if_changed=r'^tests/e2e',
+            cloud="aws",
+            optional=True,
+            kops_channel="alpha",
+            scenario="build",
+            extra_refs=[
+                {
+                    'org': 'kubernetes',
+                    'repo': 'kubernetes',
+                    'base_ref': 'master',
+                    'path_alias': 'k8s.io/kubernetes',
+                }
+            ],
+            presets=[
+                'preset-dind-enabled',
+            ]
+        ),
+        presubmit_test(
             name="pull-kops-aws-upgrade-k135-ko135-to-k137-kolatest-many-addons",
             optional=True,
             distro='u2404',
@@ -2753,7 +2286,7 @@ def generate_presubmits_e2e():
         presubmit_test(
             name="pull-kops-kubernetes-e2e-cos-gce-serial",
             cloud="gce",
-            distro="cos125",
+            distro="cos129",
             networking="kindnet",
             k8s_version="ci",
             kops_channel="alpha",
@@ -2762,7 +2295,7 @@ def generate_presubmits_e2e():
                 "--gce-service-account=default",
             ],
             focus_regex=r'\[Serial\]',
-            skip_regex=r'\[Driver:.gcepd\]|\[Flaky\]|\[Feature:.+\]',
+            skip_regex=r'\[Flaky\]|\[Feature:.+\]',
             test_timeout_minutes=500,
             optional=True,
             test_parallelism=1, # serial tests
@@ -2771,7 +2304,7 @@ def generate_presubmits_e2e():
         presubmit_test(
             name="pull-kops-kubernetes-e2e-cos-gce",
             cloud="gce",
-            distro="cos125",
+            distro="cos129",
             networking="kubenet",
             k8s_version="ci",
             kops_channel="alpha",
@@ -2787,7 +2320,7 @@ def generate_presubmits_e2e():
         presubmit_test(
             name="pull-kops-kubernetes-e2e-cos-gce-slow",
             cloud="gce",
-            distro="cos125",
+            distro="cos129",
             networking="kubenet",
             k8s_version="ci",
             kops_channel="alpha",
@@ -2796,7 +2329,7 @@ def generate_presubmits_e2e():
                 "--gce-service-account=default",
             ],
             focus_regex=r'\[Slow\]',
-            skip_regex=r'\[Driver:.gcepd\]|\[Serial\]|\[Disruptive\]|\[Flaky\]|\[Feature:.+\]',
+            skip_regex=r'\[Serial\]|\[Disruptive\]|\[Flaky\]|\[Feature:.+\]',
             test_timeout_minutes=70,
             optional=True,
         ),
@@ -2833,7 +2366,6 @@ periodics_files = {
     'kops-periodics-nftables.yaml': generate_nftables,
     'kops-periodics-upgrades.yaml': generate_upgrades,
     'kops-periodics-versions.yaml': generate_versions,
-    'kops-periodics-pipeline.yaml': generate_pipeline,
     'kops-periodics-dns-none.yaml': generate_periodics_dns_none,
     'kops-periodics-upgrades-dns-none.yaml': generate_periodics_upgrades_dns_none,
 }
@@ -2850,40 +2382,65 @@ presubmits_files = {
 }
 
 def output_file(filename: pathlib.Path, contents: str, verify: bool) -> str:
-    """
-    Outputs one job configuration file.
-    Return list of errors.
-    """
-    tmp = tempfile.NamedTemporaryFile(
-        "w",
-        prefix=f"{filename}.",
-        delete=False,
-    )
-    with tmp:
-        tmp.write(contents)
-        tmp.close()
-
-        filepath = os.path.join(script_dir, filename)
-        if not os.path.exists(filepath) and verify:
-            os.unlink(tmp.name)
+    """Write a generated config or return its verification error."""
+    filepath = pathlib.Path(script_dir) / filename
+    expected = contents.encode('utf-8')
+    if verify:
+        try:
+            actual = filepath.read_bytes()
+        except FileNotFoundError:
             return f"Can't verify content: {filepath} doesn't exist"
-        if verify:
-            equal = filecmp.cmp(filepath, tmp.name, shallow=False)
-            if not equal:
-                with open(filepath) as f:
-                    diff = difflib.context_diff(
-                        str(f.read()).splitlines(keepends=True),
-                        contents.splitlines(keepends=True),
-                        fromfile=filepath,
-                        tofile=tmp.name,
-                    )
-                    sys.stdout.writelines(diff)
-                    return f"Generated content for {filename} differs from existing"
-        else:
-            shutil.move(tmp.name, filepath)
-    return ""
+        if actual == expected:
+            return ''
+        sys.stdout.writelines(difflib.context_diff(
+            actual.decode('utf-8').splitlines(keepends=True),
+            contents.splitlines(keepends=True),
+            fromfile=str(filepath),
+            tofile=f'{filename} (generated)',
+        ))
+        return f'Generated content for {filename} differs from existing'
+
+    # Stage beside the destination so replacement is atomic.
+    with tempfile.NamedTemporaryFile(dir=filepath.parent, delete=False) as tmp:
+        staged = pathlib.Path(tmp.name)
+        try:
+            tmp.write(expected)
+            tmp.close()
+            staged.replace(filepath)
+        finally:
+            staged.unlink(missing_ok=True)
+    return ''
+
+
+_GENERATED_HEADER = '# Test jobs generated by build_jobs.py (do not manually edit)\n'
+
+
+def _periodics_yaml(jobs):
+    """Render a periodic file with its job count and schedule summary."""
+    parts = []
+    runs_per_week = 0
+    for job, runs in jobs:
+        parts.append(job)
+        runs_per_week += runs
+    parts[:0] = (
+        _GENERATED_HEADER,
+        f'# {len(parts)} jobs, total of {runs_per_week} runs per week\n',
+        'periodics:\n',
+    )
+    return ''.join(parts)
+
+
+def _presubmits_yaml(jobs):
+    """Render a presubmit file for the kubernetes/kops repository."""
+    parts = list(jobs)
+    parts[:0] = (_GENERATED_HEADER, f'# {len(parts)} jobs\n',
+                 'presubmits:\n  kubernetes/kops:\n')
+    return ''.join(parts)
+
+
 
 def main(argv):
+    """Generate or verify all kOps Prow job files."""
     parser = argparse.ArgumentParser(
         prog="kOps {}".format(os.path.basename(__file__)),
         description="Generate kOps job configuration files from templates",
@@ -2897,37 +2454,18 @@ def main(argv):
     args = parser.parse_args(argv)
 
     errors = []
-    for filename, generate_func in periodics_files.items():
-        if not args.verify:
-            print(f"Generating {filename}")
-        output = []
-        runs_per_week = 0
-        job_count = 0
-        for res in generate_func():
-            output.append(res[0])
-            runs_per_week += res[1]
-            job_count += 1
-        output.insert(0, "# Test jobs generated by build_jobs.py (do not manually edit)\n")
-        output.insert(1, f"# {job_count} jobs, total of {runs_per_week} runs per week\n")
-        output.insert(2, "periodics:\n")
-        errors.append(output_file(pathlib.Path(filename), ''.join(output), args.verify))
+    for files, render in (
+        (periodics_files, _periodics_yaml),
+        (presubmits_files, _presubmits_yaml),
+    ):
+        for filename, generate in files.items():
+            if not args.verify:
+                print(f'Generating {filename}')
+            error = output_file(pathlib.Path(filename), render(generate()), args.verify)
+            if error:
+                errors.append(error)
 
-    for filename, generate_func in presubmits_files.items():
-        if not args.verify:
-            print(f"Generating {filename}")
-        output = []
-        job_count = 0
-        for res in generate_func():
-            output.append(res)
-            job_count += 1
-        output.insert(0, "# Test jobs generated by build_jobs.py (do not manually edit)\n")
-        output.insert(1, f"# {job_count} jobs\n")
-        output.insert(2, "presubmits:\n")
-        output.insert(3, "  kubernetes/kops:\n")
-        errors.append(output_file(pathlib.Path(filename), ''.join(output), args.verify))
-
-    errors = list(filter(None, errors))
-    if len(errors) > 0:
+    if errors:
         print(f"Errors: {len(errors)}")
         for error in errors:
             print(error)

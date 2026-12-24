@@ -94,7 +94,7 @@ periodics:
       slug: test-infra-admins
   spec:
     containers:
-    - image: us-docker.pkg.dev/k8s-infra-prow/images/generic-autobumper:v20261020-c11932f5a
+    - image: us-docker.pkg.dev/k8s-infra-prow/images/generic-autobumper:v20261223-79a7042a4
       command:
       - generic-autobumper
       args:
@@ -137,7 +137,7 @@ periodics:
       slug: test-infra-admins
   spec:
     containers:
-    - image: us-docker.pkg.dev/k8s-infra-prow/images/generic-autobumper:v20261020-c11932f5a
+    - image: us-docker.pkg.dev/k8s-infra-prow/images/generic-autobumper:v20261223-79a7042a4
       command:
       - generic-autobumper
       args:
@@ -179,11 +179,12 @@ periodics:
       slug: prow-maintainers
   spec:
     containers:
-    - image: us-docker.pkg.dev/k8s-infra-prow/images/generic-autobumper:v20261020-c11932f5a
+    - image: us-docker.pkg.dev/k8s-infra-prow/images/generic-autobumper:v20261223-79a7042a4
       command:
       - generic-autobumper
       args:
       - --config=hack/autobump.yaml
+      - --labels-override=skip-review
       volumeMounts:
       - name: github
         mountPath: /etc/github-token

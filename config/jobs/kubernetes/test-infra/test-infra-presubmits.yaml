@@ -32,16 +32,17 @@ presubmits:
   - name: pull-test-infra-prow-checkconfig
     cluster: eks-prow-build-cluster
     decorate: true
-    run_if_changed: '^(config/prow/(config|plugins).yaml$|config/jobs/.*.yaml$)'
+    run_if_changed: '^(config/prow/(config|plugins)\.yaml$|config/prow/plugins/.*\.yaml$|config/jobs/.*(\.ya?ml|\.prowignore)$)'
     spec:
       containers:
-      - image: us-docker.pkg.dev/k8s-infra-prow/images/checkconfig:v20261020-c11932f5a
+      - image: us-docker.pkg.dev/k8s-infra-prow/images/checkconfig:v20261223-79a7042a4
         command:
         - checkconfig
         args:
         - --config-path=config/prow/config.yaml
         - --job-config-path=config/jobs
         - --plugin-config=config/prow/plugins.yaml
+        - --supplemental-plugin-config-dir=config/prow/plugins
         - --strict
         - --warnings=mismatched-tide-lenient
         - --warnings=tide-strict-branch
@@ -54,6 +55,7 @@ presubmits:
         - --warnings=unknown-fields-all
         - --warnings=non-decorated-jobs
         - --warnings=valid-decoration-config
+        - --warnings=validate-supplemental-prow-config-hierarchy
         resources:
           requests:
             cpu: "1"
@@ -74,7 +76,7 @@ presubmits:
       preset-dind-enabled: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -105,7 +107,7 @@ presubmits:
       preset-dind-enabled: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -136,7 +138,7 @@ presubmits:
       preset-dind-enabled: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -166,7 +168,7 @@ presubmits:
       preset-dind-enabled: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:

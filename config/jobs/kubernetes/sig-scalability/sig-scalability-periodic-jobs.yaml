@@ -27,7 +27,7 @@ periodics:
     testgrid-tab-name: node-throughput
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -87,7 +87,7 @@ periodics:
     testgrid-tab-name: node-containerd-throughput
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -141,7 +141,7 @@ periodics:
     timeout: 3h55m
   spec:
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       command:
       - ./hack/jenkins/benchmark-dockerized.sh
       args:
@@ -186,9 +186,12 @@ periodics:
   - "perfDashPrefix: apiserver-request-cost-benchmark"
   - "perfDashJobType: generic"
   interval: 4h
+  labels:
+    preset-benchmark-apiserver-request-cost: "true"
   annotations:
     testgrid-dashboards: sig-scalability-benchmarks
     testgrid-tab-name: apiserver-request-cost
+    testgrid-alert-email: siarkowicz@google.com
   decorate: true
   extra_refs:
   - org: kubernetes
@@ -199,28 +202,11 @@ periodics:
     timeout: 60m
   spec:
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       args:
       - ./hack/jenkins/test-integration-dockerized.sh
-      env:
-      - name: WHAT
-        value: ./test/integration/apiserver/flowcontrol/cost
-      - name: KUBE_CACHE_MUTATION_DETECTOR
-        value: "false"
-      - name: KUBE_TIMEOUT
-        value: --timeout=45m
-      - name: SHORT
-        value: --short=false
-      - name: FULL_LOG
-        value: "true"
-      # gotestsum marks benchmarks as failed in JUnit XML because Go's test2json
-      # does not emit per-benchmark pass events (golang/go#66825, gotestsum#413).
-      - name: KUBE_JUNIT_REPORT_DIR
-        value: /tmp/junit
-      - name: KUBE_TEST_ARGS
-        value: "-run=^$ -bench=^BenchmarkRequestCost$ -benchtime=1x"
       resources:
         requests:
           cpu: 4
@@ -256,7 +242,7 @@ periodics:
     testgrid-tab-name: kube-dns
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -310,7 +296,7 @@ periodics:
     testgrid-tab-name: node-local-dns
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -364,7 +350,7 @@ periodics:
     testgrid-tab-name: gce-benchmark-requests-1
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -373,7 +359,7 @@ periodics:
       - --cluster=benchmark-small
       # Eliminate test flakiness
       - --env=ALLOWED_NOTREADY_NODES=1
-      - --env=APISERVER_TEST_ARGS=--max-requests-inflight=1000 --max-mutating-requests-inflight=0 --profiling --contention-profiling
+      - --env=APISERVER_TEST_ARGS=--max-requests-inflight=1000 --max-mutating-requests-inflight=0 --profiling
       - --env=CL2_BENCHMARK_INFLIGHT=1
       - --env=CL2_BENCHMARK_URI=/api/v1/namespaces/%namespace%/configmaps/benchmark-config-map-0?resourceVersion=0
       - --extract=ci/latest
@@ -437,7 +423,7 @@ periodics:
     testgrid-tab-name: gce-benchmark-list-json
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -507,7 +493,7 @@ periodics:
     testgrid-tab-name: gce-benchmark-list-json-informer
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -579,7 +565,7 @@ periodics:
     testgrid-tab-name: gce-benchmark-list-proto-informer
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -651,7 +637,7 @@ periodics:
     testgrid-tab-name: gce-benchmark-watchlist-proto-informer
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -724,7 +710,7 @@ periodics:
     testgrid-tab-name: gce-benchmark-list-cbor
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -796,7 +782,7 @@ periodics:
     testgrid-tab-name: gce-benchmark-write-throughput-saturation
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -811,14 +797,15 @@ periodics:
       - --gcp-zone=us-east1-b
       - --provider=gce
       - --metadata-sources=cl2-metadata.json
-      - --env=MASTER_ROOT_DISK_SIZE=100GB
+      - --env=MASTER_ROOT_DISK_SIZE=500GB
+      - --env=MASTER_DISK_SIZE=500GB
       - --env=ETCD_QUOTA_BACKEND_BYTES=34359738368
       - --env=ETCD_COMPACTION_INTERVAL_SEC=150
       - --env=KUBE_FEATURE_GATES=DetectCacheInconsistency=false
       - --env=KUBE_GCE_PRIVATE_CLUSTER=false
       - --env=CL2_PODS_BENCHMARK_POD_COUNT=10000
       - --env=CL2_PODS_WATCH_REPLICAS=0
-      - --env=CL2_PODS_WRITE_REPLICAS=25
+      - --env=CL2_PODS_WRITE_REPLICAS=30
       - --env=CL2_PODS_PATCH_QPS=100
       - --env=CL2_PODS_BENCHMARK_DURATION=15m
       - --test=false
@@ -873,7 +860,7 @@ periodics:
     testgrid-tab-name: gce-benchmark-write-throughput-max-scale
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -888,14 +875,15 @@ periodics:
       - --gcp-zone=us-east1-b
       - --provider=gce
       - --metadata-sources=cl2-metadata.json
-      - --env=MASTER_ROOT_DISK_SIZE=100GB
+      - --env=MASTER_ROOT_DISK_SIZE=500GB
+      - --env=MASTER_DISK_SIZE=500GB
       - --env=ETCD_QUOTA_BACKEND_BYTES=34359738368
       - --env=ETCD_COMPACTION_INTERVAL_SEC=150
       - --env=KUBE_FEATURE_GATES=DetectCacheInconsistency=false
       - --env=KUBE_GCE_PRIVATE_CLUSTER=false
       - --env=CL2_PODS_BENCHMARK_POD_COUNT=10000
       - --env=CL2_PODS_WATCH_REPLICAS=0
-      - --env=CL2_PODS_WRITE_REPLICAS=50
+      - --env=CL2_PODS_WRITE_REPLICAS=70
       - --env=CL2_PODS_PATCH_QPS=100
       - --env=CL2_PODS_BENCHMARK_DURATION=15m
       - --test=false
@@ -955,7 +943,7 @@ periodics:
   spec:
     serviceAccountName: prow-build
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       args:
@@ -1002,7 +990,7 @@ periodics:
     testgrid-tab-name: gce-benchmark-write-throughput-low-qps
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
@@ -1017,7 +1005,8 @@ periodics:
       - --gcp-zone=us-east1-b
       - --provider=gce
       - --metadata-sources=cl2-metadata.json
-      - --env=MASTER_ROOT_DISK_SIZE=100GB
+      - --env=MASTER_ROOT_DISK_SIZE=500GB
+      - --env=MASTER_DISK_SIZE=500GB
       - --env=ETCD_QUOTA_BACKEND_BYTES=34359738368
       - --env=ETCD_COMPACTION_INTERVAL_SEC=150
       - --env=KUBE_FEATURE_GATES=DetectCacheInconsistency=false
@@ -1079,12 +1068,188 @@ periodics:
     testgrid-tab-name: gce-benchmark-etcd-write-throughput
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       - /workspace/scenarios/kubernetes_e2e.py
       args:
       - --cluster=benchmark-etcd-write-throughput
+      - --extract=ci/latest
+      - --gcp-master-size=n2-standard-32
+      - --gcp-node-size=e2-standard-32
+      - --gcp-node-image=gci
+      - --gcp-nodes=3
+      - --gcp-project-type=scalability-project
+      - --gcp-zone=us-east1-b
+      - --provider=gce
+      - --metadata-sources=cl2-metadata.json
+      - --env=KUBE_GCE_PRIVATE_CLUSTER=false
+      - --env=CL2_ETCD_REPLICAS=1
+      - --env=CL2_ETCD_VERSION=3.7.2-0
+      - --env=CL2_ETCD_QUOTA_BACKEND_BYTES=34359738368
+      - --env=CL2_ETCD_STORAGE_SIZE=64Gi
+      - --env=CL2_ETCD_STORAGE_CLASS=ssd
+      - --env=CL2_ETCD_INIT=true
+      - --env=CL2_ETCD_INIT_QPS=0
+      - --env=CL2_ETCD_INIT_CONCURRENCY=50
+      - --env=CL2_ETCD_INIT_TIMEOUT=15m
+      - --env=CL2_ETCD_WRITER_REPLICAS=40
+      - --env=CL2_ETCD_WRITER_QPS=100
+      - --env=CL2_ETCD_WRITER_CONCURRENCY=10
+      - --env=CL2_ETCD_KEY_COUNT=150000
+      - --env=CL2_ETCD_PAYLOAD_TYPE=pod
+      - --env=CL2_ETCD_COMPACT_INTERVAL=90s
+      - --env=CL2_ETCD_COMPACT_PHYSICAL=true
+      - --env=CL2_ETCD_DEFRAG_INTERVAL=0s
+      - --env=CL2_ETCD_KEY_PREFIX=/registry/pods/default/pod-
+      - --env=CL2_ETCD_BENCHMARK_DURATION=15m
+      - --test=false
+      - --test-cmd=$GOPATH/src/k8s.io/perf-tests/run-e2e.sh
+      - --test-cmd-args=cluster-loader2
+      - --test-cmd-args=--nodes=3
+      - --test-cmd-args=--provider=gce
+      - --test-cmd-args=--enable-prometheus-server=true
+      - --test-cmd-args=--experimental-gcp-snapshot-prometheus-disk=true
+      - --test-cmd-args=--experimental-prometheus-disk-snapshot-name=$(JOB_NAME)-$(BUILD_ID)
+      - --test-cmd-args=--experimental-prometheus-snapshot-to-report-dir=true
+      - --test-cmd-args=--report-dir=$(ARTIFACTS)
+      - --test-cmd-args=--testconfig=testing/etcd/config.yaml
+      - --test-cmd-name=ClusterLoaderV2
+      - --timeout=60m
+      - --use-logexporter
+      - --logexporter-gcs-path=gs://k8s-infra-scalability-tests-logs/$(JOB_NAME)/$(BUILD_ID)
+      resources:
+        requests:
+          cpu: 3
+          memory: "8Gi"
+        limits:
+          cpu: 3
+          memory: "8Gi"
+
+- interval: 4h
+  cluster: k8s-infra-prow-build
+  name: ci-kubernetes-benchmark-3-node-etcd-cluster-write-throughput
+  tags:
+    - "perfDashPrefix: benchmark 3-node etcd cluster write throughput"
+    - "perfDashJobType: performance"
+  labels:
+    preset-service-account: "true"
+    preset-k8s-ssh: "true"
+    preset-e2e-scalability-common: "true"
+    preset-e2e-scalability-periodics: "true"
+    preset-e2e-scalability-periodics-master: "true"
+  decorate: true
+  decoration_config:
+    timeout: 90m
+  extra_refs:
+  - org: kubernetes
+    repo: kubernetes
+    base_ref: master
+    path_alias: k8s.io/kubernetes
+  - org: kubernetes
+    repo: perf-tests
+    base_ref: master
+    path_alias: k8s.io/perf-tests
+  annotations:
+    testgrid-dashboards: sig-scalability-benchmarks
+    testgrid-tab-name: gce-benchmark-3-node-etcd-cluster-write-throughput
+  spec:
+    containers:
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
+      command:
+      - runner.sh
+      - /workspace/scenarios/kubernetes_e2e.py
+      args:
+      - --cluster=benchmark-etcd-write-throughput
+      - --extract=ci/latest
+      - --gcp-master-size=n2-standard-32
+      - --gcp-node-size=e2-standard-32
+      - --gcp-node-image=gci
+      - --gcp-nodes=3
+      - --gcp-project-type=scalability-project
+      - --gcp-zone=us-east1-b
+      - --provider=gce
+      - --metadata-sources=cl2-metadata.json
+      - --env=KUBE_GCE_PRIVATE_CLUSTER=false
+      - --env=CL2_ETCD_REPLICAS=3
+      - --env=CL2_ETCD_ENDPOINTS=http://etcd-cluster-0-0.etcd-cluster-0:2379,http://etcd-cluster-0-1.etcd-cluster-0:2379,http://etcd-cluster-0-2.etcd-cluster-0:2379
+      - --env=CL2_ETCD_VERSION=3.7.2-0
+      - --env=CL2_ETCD_QUOTA_BACKEND_BYTES=34359738368
+      - --env=CL2_ETCD_STORAGE_SIZE=64Gi
+      - --env=CL2_ETCD_STORAGE_CLASS=ssd
+      - --env=CL2_ETCD_INIT=true
+      - --env=CL2_ETCD_INIT_QPS=0
+      - --env=CL2_ETCD_INIT_CONCURRENCY=50
+      - --env=CL2_ETCD_INIT_TIMEOUT=15m
+      - --env=CL2_ETCD_WRITER_REPLICAS=40
+      - --env=CL2_ETCD_WRITER_QPS=100
+      - --env=CL2_ETCD_WRITER_CONCURRENCY=10
+      - --env=CL2_ETCD_KEY_COUNT=150000
+      - --env=CL2_ETCD_PAYLOAD_TYPE=pod
+      - --env=CL2_ETCD_COMPACT_INTERVAL=90s
+      - --env=CL2_ETCD_COMPACT_PHYSICAL=true
+      - --env=CL2_ETCD_DEFRAG_INTERVAL=0s
+      - --env=CL2_ETCD_KEY_PREFIX=/registry/pods/default/pod-
+      - --env=CL2_ETCD_BENCHMARK_DURATION=15m
+      - --test=false
+      - --test-cmd=$GOPATH/src/k8s.io/perf-tests/run-e2e.sh
+      - --test-cmd-args=cluster-loader2
+      - --test-cmd-args=--nodes=3
+      - --test-cmd-args=--provider=gce
+      - --test-cmd-args=--enable-prometheus-server=true
+      - --test-cmd-args=--experimental-gcp-snapshot-prometheus-disk=true
+      - --test-cmd-args=--experimental-prometheus-disk-snapshot-name=$(JOB_NAME)-$(BUILD_ID)
+      - --test-cmd-args=--experimental-prometheus-snapshot-to-report-dir=true
+      - --test-cmd-args=--report-dir=$(ARTIFACTS)
+      - --test-cmd-args=--testconfig=testing/etcd/config.yaml
+      - --test-cmd-name=ClusterLoaderV2
+      - --timeout=60m
+      - --use-logexporter
+      - --logexporter-gcs-path=gs://k8s-infra-scalability-tests-logs/$(JOB_NAME)/$(BUILD_ID)
+      resources:
+        requests:
+          cpu: 3
+          memory: "8Gi"
+        limits:
+          cpu: 3
+          memory: "8Gi"
+
+# Match the baseline workload and storage; enable the existing defrag loop.
+- interval: 24h # Start daily to limit additional compute cost.
+  cluster: k8s-infra-prow-build
+  name: ci-kubernetes-benchmark-etcd-write-throughput-defrag
+  tags:
+    - "perfDashPrefix: benchmark etcd write throughput defrag"
+    - "perfDashJobType: performance"
+  labels:
+    preset-service-account: "true"
+    preset-k8s-ssh: "true"
+    preset-e2e-scalability-common: "true"
+    preset-e2e-scalability-periodics: "true"
+    preset-e2e-scalability-periodics-master: "true"
+  decorate: true
+  decoration_config:
+    timeout: 90m
+  extra_refs:
+  - org: kubernetes
+    repo: kubernetes
+    base_ref: master
+    path_alias: k8s.io/kubernetes
+  - org: kubernetes
+    repo: perf-tests
+    base_ref: master
+    path_alias: k8s.io/perf-tests
+  annotations:
+    testgrid-dashboards: sig-scalability-benchmarks
+    testgrid-tab-name: gce-benchmark-etcd-write-throughput-defrag
+  spec:
+    containers:
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
+      command:
+      - runner.sh
+      - /workspace/scenarios/kubernetes_e2e.py
+      args:
+      - --cluster=benchmark-etcd-defrag
       - --extract=ci/latest
       - --gcp-master-size=n2-standard-32
       - --gcp-node-size=e2-standard-32
@@ -1111,7 +1276,8 @@ periodics:
       - --env=CL2_ETCD_PAYLOAD_TYPE=pod
       - --env=CL2_ETCD_COMPACT_INTERVAL=90s
       - --env=CL2_ETCD_COMPACT_PHYSICAL=true
-      - --env=CL2_ETCD_DEFRAG_INTERVAL=0s
+      # The existing benchmark runs defrag independently in each writer pod.
+      - --env=CL2_ETCD_DEFRAG_INTERVAL=5m
       - --env=CL2_ETCD_KEY_PREFIX=/registry/pods/default/pod-
       - --env=CL2_ETCD_BENCHMARK_DURATION=15m
       - --test=false
@@ -1173,6 +1339,8 @@ periodics:
   annotations:
     testgrid-dashboards: sig-scalability-gce, google-gce
     testgrid-tab-name: gce-master-scale-performance-5000-experimental
+    testgrid-alert-email: siarkowicz@google.com, jying@google.com
+    testgrid-num-failures-to-alert: '1'
     description: "Exploratory tests for resource size limit as proposed in https://github.com/kubernetes/kubernetes/issues/134375"
   spec:
     serviceAccountName: prow-build
@@ -1180,7 +1348,7 @@ periodics:
       - key: highmem
         operator: Exists
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       args:
@@ -1222,12 +1390,12 @@ periodics:
     workdir: true
   annotations:
     testgrid-dashboards: sig-scalability-gce
-    testgrid-tab-name: gce-scale-correctness-100
+    testgrid-tab-name: gce-master-scale-correctness-100
     description: "Uses kubetest2 to run a correctness test against a 100-node cluster created with kops"
   spec:
     serviceAccountName: prow-build
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       args:
@@ -1245,26 +1413,22 @@ periodics:
           cpu: 2
           memory: 6Gi
 
-- interval: 4h
-  name: ci-kubernetes-e2e-cos-gce-scale-correctness-100
+- cron: '0 5 * * *'
+  name: ci-kubernetes-e2e-gce-scale-correctness-2000
   cluster: k8s-infra-prow-build
   labels:
     preset-k8s-ssh: "true"
     preset-kops-scalability-common: "true"
     preset-kops-scalability-gce-common: "true"
-    preset-kops-scalability-gce-100-node: "true"
+    preset-kops-scalability-gce-2000-node: "true"
   decorate: true
   decoration_config:
-    timeout: 1h
+    timeout: 3h
   extra_refs:
   - org: kubernetes
     repo: kubernetes
     base_ref: master
     path_alias: k8s.io/kubernetes
-  - org: kubernetes
-    repo: perf-tests
-    base_ref: master
-    path_alias: k8s.io/perf-tests
   - org: kubernetes
     repo: kops
     base_ref: master
@@ -1272,12 +1436,15 @@ periodics:
     workdir: true
   annotations:
     testgrid-dashboards: sig-scalability-gce
-    testgrid-tab-name: gce-cos-scale-correctness-100
-    description: "Uses kubetest2 to run a correctness test against a 100-node cluster created with kops"
+    testgrid-tab-name: gce-master-scale-correctness-2000
+    description: "Uses kubetest2 to run a correctness test against a 2000-node cluster created with kops"
   spec:
     serviceAccountName: prow-build
+    tolerations:
+      - key: highmem
+        operator: Exists
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       command:
       - runner.sh
       args:
@@ -1287,12 +1454,10 @@ periodics:
       env:
         - name: SCALE_SCENARIO
           value: correctness
-        - name: INSTANCE_IMAGE
-          value: cos-cloud/cos-129-19506-505-8
       resources:
         requests:
-          cpu: 2
-          memory: 6Gi
+          cpu: 7
+          memory: 40Gi
         limits:
-          cpu: 2
-          memory: 6Gi
+          cpu: 7
+          memory: 40Gi

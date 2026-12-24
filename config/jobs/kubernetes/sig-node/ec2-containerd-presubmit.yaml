@@ -22,7 +22,7 @@ presubmits:
       spec:
         serviceAccountName: node-e2e-tests
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -66,7 +66,7 @@ presubmits:
       spec:
         serviceAccountName: node-e2e-tests
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -116,7 +116,7 @@ presubmits:
       spec:
         serviceAccountName: node-e2e-tests
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -129,7 +129,7 @@ presubmits:
               - name: IMAGE_CONFIG_FILE
                 value: aws-instance-serial.yaml
               - name: SKIP
-                value: \[Flaky\]|\[Benchmark\]|\[Feature:Eviction\]|\[Feature:DynamicResourceAllocation\]|\[Feature:HugePages\]|\[Feature:PodLevelResources\]|\[Feature:OffByDefault\]
+                value: \[Flaky\]|\[Benchmark\]|\[Feature:Eviction\]|\[Feature:NodeSwap\]|\[Feature:DynamicResourceAllocation\]|\[Feature:HugePages\]|\[Feature:PodLevelResources\]|\[Feature:OffByDefault\]
             resources:
               limits:
                 cpu: 7
@@ -160,7 +160,7 @@ presubmits:
       spec:
         serviceAccountName: node-e2e-tests
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -169,7 +169,7 @@ presubmits:
               - name: FOCUS
                 value: \[Serial\]
               - name: SKIP
-                value: \[Flaky\]|\[Benchmark\]|\[Feature:Eviction\]|\[Feature:DynamicResourceAllocation\]|\[Feature:HugePages\]|\[Feature:PodLevelResources\]
+                value: \[Flaky\]|\[Benchmark\]|\[Feature:Eviction\]|\[Feature:NodeSwap\]|\[Feature:DynamicResourceAllocation\]|\[Feature:HugePages\]|\[Feature:PodLevelResources\]
               - name: USE_DOCKERIZED_BUILD
                 value: "true"
               - name: TARGET_BUILD_ARCH

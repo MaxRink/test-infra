@@ -14,14 +14,12 @@
     skip_report: {{skip_report}}
     labels:
       {%- if cloud == "aws" %}
-      preset-service-account: "true"
       {%- if use_preset_for_account_creds %}
       {{use_preset_for_account_creds}}: "true"
       {%- elif not boskos_resource_type %}
       preset-k8s-kops-aws-credential: "true"
       {%- endif %}
       {%- elif cloud == "azure" %}
-      preset-service-account: "true"
       preset-kops-azure-cred-wi: "true"
       {%- elif scenario == 'scalability' or not derive_ssh_user %}
       preset-k8s-ssh: "true"
@@ -88,12 +86,6 @@
         {%- if cloud != "azure" and scenario != 'scalability' and not derive_ssh_user %}
         - name: KUBE_SSH_USER
           value: {{kops_ssh_user}}
-        {%- endif %}
-        - name: GINKGO_NO_COLOR
-          value: "TRUE"
-        {%- if scenario != 'scalability' %}
-        - name: GOPATH
-          value: /home/prow/go
         {%- endif %}
         {%- if artifacts %}
         - name: ARTIFACTS

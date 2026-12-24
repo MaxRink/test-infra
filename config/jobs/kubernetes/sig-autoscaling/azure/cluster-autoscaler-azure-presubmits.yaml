@@ -1,33 +1,34 @@
 presubmits:
   kubernetes/autoscaler:
-  - name: pull-cluster-autoscaler-e2e-azure-master
+  - name: pull-autoscaling-e2e-aks-azure-ca-test
     cluster: eks-prow-build-cluster
     annotations:
       testgrid-dashboards: sig-autoscaling-cluster-autoscaler
-      testgrid-tab-name: cloudprovider-azure-master
+      testgrid-tab-name: cluster-autoscaler-aks-azure-e2e-test
     always_run: false
     optional: true
-    run_if_changed: 'cluster-autoscaler\/cloudprovider\/azure'
+    run_if_changed: '^cluster-autoscaler\/'
     labels:
       preset-dind-enabled: "true"
       preset-kind-volume-mounts: "true"
       preset-azure-community: "true"
     decorate: true
     decoration_config:
-      timeout: 5h
+      # Standard (5h) and DRA (90m), plus provisioning, builds, and cleanup.
+      timeout: 8h
     path_alias: k8s.io/autoscaler
     branches:
-      - master
+      - ^master$
     extra_refs:
     - org: kubernetes-sigs
       repo: cluster-api-provider-azure
-      base_ref: release-1.27
+      base_ref: release-1.29
       path_alias: sigs.k8s.io/cluster-api-provider-azure
       workdir: true
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
           - runner.sh
           - ./scripts/ci-entrypoint.sh
@@ -35,21 +36,37 @@ presubmits:
           - bash
           - -c
           - |
-            cd ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test
-            make test-e2e TAG=$(git rev-parse --short HEAD)
+            set -euo pipefail
+            # CAPZ exports checkout-relative tool paths; resolve them before cd.
+            KUBECTL="$(readlink -f "${KUBECTL:?}")"
+            HELM="$(readlink -f "${HELM:?}")"
+            export KUBECTL HELM
+            cd "${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test"
+            make test-e2e-autoscaling TAG="$(git rev-parse --short HEAD)"
         env:
-          # CAPZ config
           - name: ADDITIONAL_ASO_CRDS
-            value: authorization.azure.com/*;managedidentity.azure.com/* # needed for this CLUSTER_TEMPLATE
+            value: managedidentity.azure.com/*
+          - name: AZURE_LOCATION
+            value: switzerlandnorth
           - name: KUBERNETES_VERSION
-            value: "1.36" # TODO update to 1.37 once AKS supports it
-          - name: AKS_TIER
-            value: "Premium" # required for LTS
-          - name: AKS_SUPPORT_PLAN
-            value: "AKSLongTermSupport" # Use LTS
+            value: "1.37"
+          - name: AZURE_AKS_NODE_MACHINE_TYPE
+            value: Standard_D4s_v5
           - name: CLUSTER_TEMPLATE
             value: ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test/templates/cluster-template-prow-aks-aso-cluster-autoscaler.yaml
-        # docker-in-docker needs privileged mode
+          - name: CLUSTER_AUTOSCALER_NAMESPACE
+            value: kube-system
+          # The tests take the Linux user pool's starting size (MIN) as their baseline,
+          # scale up to MIN+2 nodes, and wait for scale-down back to MIN.
+          # Keep MIN >= 1 and MAX >= MIN+2.
+          - name: CLUSTER_AUTOSCALER_MIN_NODES
+            value: "3"
+          - name: CLUSTER_AUTOSCALER_MAX_NODES
+            value: "6"
+          - name: CLUSTER_AUTOSCALER_WINDOWS_NODE_COUNT
+            value: "0"
+          - name: CLUSTER_AUTOSCALER_SYSTEM_NODE_TAINTS
+            value: '["CriticalAddonsOnly=true:NoSchedule"]'
         securityContext:
           privileged: true
         resources:
@@ -59,34 +76,35 @@ presubmits:
           limits:
             cpu: 4
             memory: "9Gi"
-  - name: pull-cluster-autoscaler-e2e-azure-1-37
+  - name: pull-autoscaling-e2e-aks-azure-ca-test-1-37
     cluster: eks-prow-build-cluster
     annotations:
       testgrid-dashboards: sig-autoscaling-cluster-autoscaler
-      testgrid-tab-name: cloudprovider-azure-1.37
+      testgrid-tab-name: cluster-autoscaler-aks-azure-e2e-test-1.37
     always_run: false
     optional: true
-    run_if_changed: 'cluster-autoscaler\/cloudprovider\/azure'
+    run_if_changed: '^cluster-autoscaler\/'
     labels:
       preset-dind-enabled: "true"
       preset-kind-volume-mounts: "true"
       preset-azure-community: "true"
     decorate: true
     decoration_config:
-      timeout: 5h
+      # Standard (5h) and DRA (90m), plus provisioning, builds, and cleanup.
+      timeout: 8h
     path_alias: k8s.io/autoscaler
     branches:
-      - cluster-autoscaler-release-1.37
+      - ^cluster-autoscaler-release-1\.37$
     extra_refs:
     - org: kubernetes-sigs
       repo: cluster-api-provider-azure
-      base_ref: release-1.27
+      base_ref: release-1.29
       path_alias: sigs.k8s.io/cluster-api-provider-azure
       workdir: true
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.37
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.37
         command:
           - runner.sh
           - ./scripts/ci-entrypoint.sh
@@ -94,21 +112,41 @@ presubmits:
           - bash
           - -c
           - |
-            cd ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test
-            make test-e2e TAG=$(git rev-parse --short HEAD)
+            set -euo pipefail
+            # CAPZ exports checkout-relative tool paths; resolve them before cd.
+            KUBECTL="$(readlink -f "${KUBECTL:?}")"
+            HELM="$(readlink -f "${HELM:?}")"
+            export KUBECTL HELM
+            cd "${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test"
+            make test-e2e-autoscaling TAG="$(git rev-parse --short HEAD)"
         env:
-          # CAPZ config
           - name: ADDITIONAL_ASO_CRDS
-            value: authorization.azure.com/*;managedidentity.azure.com/* # needed for this CLUSTER_TEMPLATE
+            value: managedidentity.azure.com/*
+          - name: AZURE_LOCATION
+            value: switzerlandnorth
           - name: KUBERNETES_VERSION
-            value: "1.36" # TODO update to 1.37 once AKS supports it
+            value: "1.37"
           - name: AKS_TIER
             value: "Premium" # required for LTS
           - name: AKS_SUPPORT_PLAN
             value: "AKSLongTermSupport" # Use LTS
+          - name: AZURE_AKS_NODE_MACHINE_TYPE
+            value: Standard_D4s_v5
           - name: CLUSTER_TEMPLATE
             value: ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test/templates/cluster-template-prow-aks-aso-cluster-autoscaler.yaml
-        # docker-in-docker needs privileged mode
+          - name: CLUSTER_AUTOSCALER_NAMESPACE
+            value: kube-system
+          # The tests take the Linux user pool's starting size (MIN) as their baseline,
+          # scale up to MIN+2 nodes, and wait for scale-down back to MIN.
+          # Keep MIN >= 1 and MAX >= MIN+2.
+          - name: CLUSTER_AUTOSCALER_MIN_NODES
+            value: "3"
+          - name: CLUSTER_AUTOSCALER_MAX_NODES
+            value: "6"
+          - name: CLUSTER_AUTOSCALER_WINDOWS_NODE_COUNT
+            value: "0"
+          - name: CLUSTER_AUTOSCALER_SYSTEM_NODE_TAINTS
+            value: '["CriticalAddonsOnly=true:NoSchedule"]'
         securityContext:
           privileged: true
         resources:
@@ -118,34 +156,35 @@ presubmits:
           limits:
             cpu: 4
             memory: "9Gi"
-  - name: pull-cluster-autoscaler-e2e-azure-1-36
+  - name: pull-autoscaling-e2e-aks-azure-ca-test-1-36
     cluster: eks-prow-build-cluster
     annotations:
       testgrid-dashboards: sig-autoscaling-cluster-autoscaler
-      testgrid-tab-name: cloudprovider-azure-1.36
+      testgrid-tab-name: cluster-autoscaler-aks-azure-e2e-test-1.36
     always_run: false
     optional: true
-    run_if_changed: 'cluster-autoscaler\/cloudprovider\/azure'
+    run_if_changed: '^cluster-autoscaler\/'
     labels:
       preset-dind-enabled: "true"
       preset-kind-volume-mounts: "true"
       preset-azure-community: "true"
     decorate: true
     decoration_config:
-      timeout: 5h
+      # Standard (5h) and DRA (90m), plus provisioning, builds, and cleanup.
+      timeout: 8h
     path_alias: k8s.io/autoscaler
     branches:
-      - cluster-autoscaler-release-1.36
+      - ^cluster-autoscaler-release-1\.36$
     extra_refs:
     - org: kubernetes-sigs
       repo: cluster-api-provider-azure
-      base_ref: release-1.27
+      base_ref: release-1.29
       path_alias: sigs.k8s.io/cluster-api-provider-azure
       workdir: true
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
           - runner.sh
           - ./scripts/ci-entrypoint.sh
@@ -153,21 +192,41 @@ presubmits:
           - bash
           - -c
           - |
-            cd ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test
-            make test-e2e TAG=$(git rev-parse --short HEAD)
+            set -euo pipefail
+            # CAPZ exports checkout-relative tool paths; resolve them before cd.
+            KUBECTL="$(readlink -f "${KUBECTL:?}")"
+            HELM="$(readlink -f "${HELM:?}")"
+            export KUBECTL HELM
+            cd "${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test"
+            make test-e2e-autoscaling TAG="$(git rev-parse --short HEAD)"
         env:
-          # CAPZ config
           - name: ADDITIONAL_ASO_CRDS
-            value: authorization.azure.com/*;managedidentity.azure.com/* # needed for this CLUSTER_TEMPLATE
+            value: managedidentity.azure.com/*
+          - name: AZURE_LOCATION
+            value: switzerlandnorth
           - name: KUBERNETES_VERSION
             value: "1.36"
           - name: AKS_TIER
             value: "Premium" # required for LTS
           - name: AKS_SUPPORT_PLAN
             value: "AKSLongTermSupport" # Use LTS
+          - name: AZURE_AKS_NODE_MACHINE_TYPE
+            value: Standard_D4s_v5
           - name: CLUSTER_TEMPLATE
             value: ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test/templates/cluster-template-prow-aks-aso-cluster-autoscaler.yaml
-        # docker-in-docker needs privileged mode
+          - name: CLUSTER_AUTOSCALER_NAMESPACE
+            value: kube-system
+          # The tests take the Linux user pool's starting size (MIN) as their baseline,
+          # scale up to MIN+2 nodes, and wait for scale-down back to MIN.
+          # Keep MIN >= 1 and MAX >= MIN+2.
+          - name: CLUSTER_AUTOSCALER_MIN_NODES
+            value: "3"
+          - name: CLUSTER_AUTOSCALER_MAX_NODES
+            value: "6"
+          - name: CLUSTER_AUTOSCALER_WINDOWS_NODE_COUNT
+            value: "0"
+          - name: CLUSTER_AUTOSCALER_SYSTEM_NODE_TAINTS
+            value: '["CriticalAddonsOnly=true:NoSchedule"]'
         securityContext:
           privileged: true
         resources:
@@ -177,34 +236,35 @@ presubmits:
           limits:
             cpu: 4
             memory: "9Gi"
-  - name: pull-cluster-autoscaler-e2e-azure-1-35
+  - name: pull-autoscaling-e2e-aks-azure-ca-test-1-35
     cluster: eks-prow-build-cluster
     annotations:
       testgrid-dashboards: sig-autoscaling-cluster-autoscaler
-      testgrid-tab-name: cloudprovider-azure-1.35
+      testgrid-tab-name: cluster-autoscaler-aks-azure-e2e-test-1.35
     always_run: false
     optional: true
-    run_if_changed: 'cluster-autoscaler\/cloudprovider\/azure'
+    run_if_changed: '^cluster-autoscaler\/'
     labels:
       preset-dind-enabled: "true"
       preset-kind-volume-mounts: "true"
       preset-azure-community: "true"
     decorate: true
     decoration_config:
-      timeout: 5h
+      # Standard (5h) and DRA (90m), plus provisioning, builds, and cleanup.
+      timeout: 8h
     path_alias: k8s.io/autoscaler
     branches:
-      - cluster-autoscaler-release-1.35
+      - ^cluster-autoscaler-release-1\.35$
     extra_refs:
     - org: kubernetes-sigs
       repo: cluster-api-provider-azure
-      base_ref: release-1.27
+      base_ref: release-1.29
       path_alias: sigs.k8s.io/cluster-api-provider-azure
       workdir: true
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.35
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
           - ./scripts/ci-entrypoint.sh
@@ -212,21 +272,41 @@ presubmits:
           - bash
           - -c
           - |
-            cd ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test
-            make test-e2e TAG=$(git rev-parse --short HEAD)
+            set -euo pipefail
+            # CAPZ exports checkout-relative tool paths; resolve them before cd.
+            KUBECTL="$(readlink -f "${KUBECTL:?}")"
+            HELM="$(readlink -f "${HELM:?}")"
+            export KUBECTL HELM
+            cd "${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test"
+            make test-e2e-autoscaling TAG="$(git rev-parse --short HEAD)"
         env:
-          # CAPZ config
           - name: ADDITIONAL_ASO_CRDS
-            value: authorization.azure.com/*;managedidentity.azure.com/* # needed for this CLUSTER_TEMPLATE
+            value: managedidentity.azure.com/*
+          - name: AZURE_LOCATION
+            value: switzerlandnorth
           - name: KUBERNETES_VERSION
             value: "1.35"
           - name: AKS_TIER
             value: "Premium" # required for LTS
           - name: AKS_SUPPORT_PLAN
             value: "AKSLongTermSupport" # Use LTS
+          - name: AZURE_AKS_NODE_MACHINE_TYPE
+            value: Standard_D4s_v5
           - name: CLUSTER_TEMPLATE
             value: ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test/templates/cluster-template-prow-aks-aso-cluster-autoscaler.yaml
-        # docker-in-docker needs privileged mode
+          - name: CLUSTER_AUTOSCALER_NAMESPACE
+            value: kube-system
+          # The tests take the Linux user pool's starting size (MIN) as their baseline,
+          # scale up to MIN+2 nodes, and wait for scale-down back to MIN.
+          # Keep MIN >= 1 and MAX >= MIN+2.
+          - name: CLUSTER_AUTOSCALER_MIN_NODES
+            value: "3"
+          - name: CLUSTER_AUTOSCALER_MAX_NODES
+            value: "6"
+          - name: CLUSTER_AUTOSCALER_WINDOWS_NODE_COUNT
+            value: "0"
+          - name: CLUSTER_AUTOSCALER_SYSTEM_NODE_TAINTS
+            value: '["CriticalAddonsOnly=true:NoSchedule"]'
         securityContext:
           privileged: true
         resources:
@@ -236,34 +316,35 @@ presubmits:
           limits:
             cpu: 4
             memory: "9Gi"
-  - name: pull-cluster-autoscaler-e2e-azure-1-34
+  - name: pull-autoscaling-e2e-aks-azure-ca-test-1-34
     cluster: eks-prow-build-cluster
     annotations:
       testgrid-dashboards: sig-autoscaling-cluster-autoscaler
-      testgrid-tab-name: cloudprovider-azure-1.34
+      testgrid-tab-name: cluster-autoscaler-aks-azure-e2e-test-1.34
     always_run: false
     optional: true
-    run_if_changed: 'cluster-autoscaler\/cloudprovider\/azure'
+    run_if_changed: '^cluster-autoscaler\/'
     labels:
       preset-dind-enabled: "true"
       preset-kind-volume-mounts: "true"
       preset-azure-community: "true"
     decorate: true
     decoration_config:
-      timeout: 5h
+      # Standard (5h) and DRA (90m), plus provisioning, builds, and cleanup.
+      timeout: 8h
     path_alias: k8s.io/autoscaler
     branches:
-      - cluster-autoscaler-release-1.34
+      - ^cluster-autoscaler-release-1\.34$
     extra_refs:
     - org: kubernetes-sigs
       repo: cluster-api-provider-azure
-      base_ref: release-1.27
+      base_ref: release-1.29
       path_alias: sigs.k8s.io/cluster-api-provider-azure
       workdir: true
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.34
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.34
         command:
           - runner.sh
           - ./scripts/ci-entrypoint.sh
@@ -271,139 +352,41 @@ presubmits:
           - bash
           - -c
           - |
-            cd ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test
-            make test-e2e TAG=$(git rev-parse --short HEAD)
+            set -euo pipefail
+            # CAPZ exports checkout-relative tool paths; resolve them before cd.
+            KUBECTL="$(readlink -f "${KUBECTL:?}")"
+            HELM="$(readlink -f "${HELM:?}")"
+            export KUBECTL HELM
+            cd "${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test"
+            make test-e2e-autoscaling TAG="$(git rev-parse --short HEAD)"
         env:
-          # CAPZ config
           - name: ADDITIONAL_ASO_CRDS
-            value: authorization.azure.com/*;managedidentity.azure.com/* # needed for this CLUSTER_TEMPLATE
+            value: managedidentity.azure.com/*
+          - name: AZURE_LOCATION
+            value: switzerlandnorth
           - name: KUBERNETES_VERSION
             value: "1.34"
           - name: AKS_TIER
             value: "Premium" # required for LTS
           - name: AKS_SUPPORT_PLAN
             value: "AKSLongTermSupport" # Use LTS
+          - name: AZURE_AKS_NODE_MACHINE_TYPE
+            value: Standard_D4s_v5
           - name: CLUSTER_TEMPLATE
             value: ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test/templates/cluster-template-prow-aks-aso-cluster-autoscaler.yaml
-        # docker-in-docker needs privileged mode
-        securityContext:
-          privileged: true
-        resources:
-          requests:
-            cpu: 4
-            memory: "9Gi"
-          limits:
-            cpu: 4
-            memory: "9Gi"
-  - name: pull-cluster-autoscaler-e2e-azure-1-33
-    cluster: eks-prow-build-cluster
-    annotations:
-      testgrid-dashboards: sig-autoscaling-cluster-autoscaler
-      testgrid-tab-name: cloudprovider-azure-1.33
-    always_run: false
-    optional: true
-    run_if_changed: 'cluster-autoscaler\/cloudprovider\/azure'
-    labels:
-      preset-dind-enabled: "true"
-      preset-kind-volume-mounts: "true"
-      preset-azure-community: "true"
-    decorate: true
-    decoration_config:
-      timeout: 5h
-    path_alias: k8s.io/autoscaler
-    branches:
-      - cluster-autoscaler-release-1.33
-    extra_refs:
-    - org: kubernetes-sigs
-      repo: cluster-api-provider-azure
-      base_ref: release-1.27
-      path_alias: sigs.k8s.io/cluster-api-provider-azure
-      workdir: true
-    spec:
-      serviceAccountName: azure
-      containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260807-e16bbc2ef7-1.33
-        command:
-          - runner.sh
-          - ./scripts/ci-entrypoint.sh
-        args:
-          - bash
-          - -c
-          - |
-            cd ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test
-            make test-e2e TAG=$(git rev-parse --short HEAD)
-        env:
-          # CAPZ config
-          - name: ADDITIONAL_ASO_CRDS
-            value: authorization.azure.com/*;managedidentity.azure.com/* # needed for this CLUSTER_TEMPLATE
-          - name: KUBERNETES_VERSION
-            value: "1.33"
-          - name: AKS_TIER
-            value: "Premium" # required for LTS
-          - name: AKS_SUPPORT_PLAN
-            value: "AKSLongTermSupport" # Use LTS
-          - name: CLUSTER_TEMPLATE
-            value: ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test/templates/cluster-template-prow-aks-aso-cluster-autoscaler.yaml
-        # docker-in-docker needs privileged mode
-        securityContext:
-          privileged: true
-        resources:
-          requests:
-            cpu: 4
-            memory: "9Gi"
-          limits:
-            cpu: 4
-            memory: "9Gi"
-  - name: pull-cluster-autoscaler-e2e-azure-1-32
-    cluster: eks-prow-build-cluster
-    annotations:
-      testgrid-dashboards: sig-autoscaling-cluster-autoscaler
-      testgrid-tab-name: cloudprovider-azure-1.32
-    always_run: false
-    optional: true
-    run_if_changed: 'cluster-autoscaler\/cloudprovider\/azure'
-    labels:
-      preset-dind-enabled: "true"
-      preset-kind-volume-mounts: "true"
-      preset-azure-community: "true"
-    decorate: true
-    decoration_config:
-      timeout: 5h
-    path_alias: k8s.io/autoscaler
-    branches:
-      - cluster-autoscaler-release-1.32
-    extra_refs:
-    - org: kubernetes-sigs
-      repo: cluster-api-provider-azure
-      base_ref: release-1.27
-      path_alias: sigs.k8s.io/cluster-api-provider-azure
-      workdir: true
-    spec:
-      serviceAccountName: azure
-      containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
-        command:
-          - runner.sh
-          - ./scripts/ci-entrypoint.sh
-        args:
-          - bash
-          - -c
-          - |
-            cd ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test
-            make test-e2e TAG=$(git rev-parse --short HEAD)
-        env:
-          # CAPZ config
-          - name: ADDITIONAL_ASO_CRDS
-            value: authorization.azure.com/*;managedidentity.azure.com/* # needed for this CLUSTER_TEMPLATE
-          - name: KUBERNETES_VERSION
-            value: "1.32"
-          - name: AKS_TIER
-            value: "Premium" # required for LTS
-          - name: AKS_SUPPORT_PLAN
-            value: "AKSLongTermSupport" # Use LTS
-          - name: CLUSTER_TEMPLATE
-            value: ${GOPATH}/src/k8s.io/autoscaler/cluster-autoscaler/cloudprovider/azure/test/templates/cluster-template-prow-aks-aso-cluster-autoscaler.yaml
-        # docker-in-docker needs privileged mode
+          - name: CLUSTER_AUTOSCALER_NAMESPACE
+            value: kube-system
+          # The tests take the Linux user pool's starting size (MIN) as their baseline,
+          # scale up to MIN+2 nodes, and wait for scale-down back to MIN.
+          # Keep MIN >= 1 and MAX >= MIN+2.
+          - name: CLUSTER_AUTOSCALER_MIN_NODES
+            value: "3"
+          - name: CLUSTER_AUTOSCALER_MAX_NODES
+            value: "6"
+          - name: CLUSTER_AUTOSCALER_WINDOWS_NODE_COUNT
+            value: "0"
+          - name: CLUSTER_AUTOSCALER_SYSTEM_NODE_TAINTS
+            value: '["CriticalAddonsOnly=true:NoSchedule"]'
         securityContext:
           privileged: true
         resources:

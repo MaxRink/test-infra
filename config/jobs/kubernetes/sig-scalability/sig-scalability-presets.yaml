@@ -18,7 +18,7 @@ presets:
   - name: ETCD_TEST_ARGS
     value: "--enable-pprof"
   - name: APISERVER_TEST_ARGS
-    value: "--profiling --contention-profiling"
+    value: "--profiling"
   # Number of bytes of an additional nodes objects annotation in a kubemark
   # cluster. The annotation label is added to make nodes objects sizes similar
   # to regular cluster nodes.
@@ -26,9 +26,9 @@ presets:
     value: 15000
   # Increase throughput in Kubemark master components and turn on profiling.
   - name: KUBEMARK_CONTROLLER_MANAGER_TEST_ARGS
-    value: "--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --contention-profiling --kube-api-qps=100 --kube-api-burst=100"
+    value: "--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --kube-api-qps=100 --kube-api-burst=100"
   - name: KUBEMARK_SCHEDULER_TEST_ARGS
-    value: "--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --contention-profiling --kube-api-qps=100 --kube-api-burst=100"
+    value: "--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --contention-profiling=false --kube-api-qps=100 --kube-api-burst=100"
   # Reduce logs verbosity
   - name: TEST_CLUSTER_LOG_LEVEL
     value: "--v=2"
@@ -153,9 +153,9 @@ presets:
   - name: ETCD_EXTRA_ARGS
     value: "--enable-pprof"
   - name: APISERVER_TEST_ARGS
-    value: "--profiling --contention-profiling"
+    value: "--profiling"
   - name: CONTROLLER_MANAGER_TEST_ARGS
-    value: "--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --contention-profiling --kube-api-qps=100 --kube-api-burst=100"
+    value: "--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --kube-api-qps=100 --kube-api-burst=100"
   - name: KUBELET_TEST_ARGS
     value: "--enable-debugging-handlers --kube-api-qps=100 --kube-api-burst=100"
   - name: NODE_KUBELET_TEST_ARGS
@@ -168,7 +168,7 @@ presets:
     # FeatureGate added in #110268 v1.26
     value: "--profiling --metrics-bind-address=0.0.0.0"
   - name: SCHEDULER_TEST_ARGS
-    value: "--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --contention-profiling --kube-api-qps=100 --kube-api-burst=100"
+    value: "--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --contention-profiling=false --kube-api-qps=100 --kube-api-burst=100"
   # Reduce logs verbosity.
   - name: TEST_CLUSTER_LOG_LEVEL
     value: --v=2
@@ -293,7 +293,7 @@ presets:
   - name: ETCD_EXTRA_ARGS
     value: "--enable-pprof"
   - name: CONTROLLER_MANAGER_TEST_ARGS
-    value: "--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --contention-profiling --kube-api-qps=100 --kube-api-burst=100"
+    value: "--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --kube-api-qps=100 --kube-api-burst=100"
   # Bump max pods per node in Kubelet, because there are more than 10
   # system pods in 1-node cluster.
   - name: MAX_PODS_PER_NODE
@@ -303,7 +303,7 @@ presets:
   - name: KUBEPROXY_TEST_ARGS
     value: "--profiling"
   - name: SCHEDULER_TEST_ARGS
-    value: "--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --contention-profiling --kube-api-qps=100 --kube-api-burst=100"
+    value: "--authorization-always-allow-paths=/healthz,/readyz,/livez,/metrics --profiling --contention-profiling=false --kube-api-qps=100 --kube-api-burst=100"
   # Reduce logs verbosity.
   - name: TEST_CLUSTER_LOG_LEVEL
     value: --v=2
@@ -369,8 +369,6 @@ presets:
 - labels:
     preset-kops-scalability-common: "true"
   env:
-  - name: NODE_MODE
-    value: "master"
   - name: ENABLE_PROMETHEUS_SERVER
     value: "true"
   # - name: PROMETHEUS_SCRAPE_ETCD # temporarily broken on AWS
@@ -464,7 +462,7 @@ presets:
   - name: KUBE_NODE_COUNT
     value: "100"
   - name: CONTROL_PLANE_SIZE
-    value: "c8a.8xlarge,c8i.8xlarge,c8id.8xlarge,c7a.8xlarge"
+    value: "c8a.8xlarge,c8i.8xlarge,c8id.8xlarge,m8a.8xlarge,r8a.8xlarge"
   - name: PROMETHEUS_SCRAPE_KUBELETS
     value: "true"
   - name: CL2_ENABLE_KUBELET_MEASUREMENTS
@@ -476,7 +474,12 @@ presets:
   - name: KUBE_NODE_COUNT
     value: "500"
   - name: CONTROL_PLANE_SIZE
-    value: "c8a.12xlarge,c8i.12xlarge,c8id.12xlarge,c7a.12xlarge,c7i.12xlarge"
+    value: "c8a.12xlarge,m8a.12xlarge,r8a.12xlarge"
+  # Below 1000 nodes Prometheus asks for 2Gi, which fits on the t3a.medium
+  # workers (3.8Gi allocatable) and gets OOM-killed there 5-7 times per run.
+  # 6Gi only fits on the control plane.
+  - name: CL2_PROMETHEUS_MEMORY_SCALE_FACTOR
+    value: "6"
 
 - labels:
     preset-kops-scalability-ec2-2000-node: "true"
@@ -484,7 +487,19 @@ presets:
   - name: KUBE_NODE_COUNT
     value: "2000"
   - name: CONTROL_PLANE_SIZE
-    value: "c8a.16xlarge,c8i.16xlarge,c8id.16xlarge,c7a.16xlarge"
+    value: "c8a.16xlarge,m8a.16xlarge,r8a.16xlarge"
+  - name: ENABLE_AWS_LOAD_BALANCER_CONTROLLER
+    value: "true"
+
+- labels:
+    preset-kops-scalability-gce-2000-node: "true"
+  env:
+  - name: KUBE_NODE_COUNT
+    value: "2000"
+  - name: CONTROL_PLANE_SIZE
+    value: "c4d-standard-64"
+  - name: BOSKOS_RESOURCE_TYPE
+    value: "scalability-scale-project"
 
 - labels:
     preset-kops-scalability-gce-5000-node: "true"
@@ -500,7 +515,7 @@ presets:
   - name: BOSKOS_RESOURCE_TYPE
     value: "scalability-scale-project"
   - name: ETCD_QUOTA_BACKEND_BYTES
-    value: "21474836480"
+    value: "34359738368"
   - name: ETCD_WATCH_PROGRESS_NOTIFY_INTERVAL
     value: "5s"
   - name: CL2_EXECSERVICE_CPU_REQUESTS
@@ -515,6 +530,12 @@ presets:
     value: "true"
   - name: CL2_INFORMER_RUN_ON_CONTROL_PLANE
     value: "true"
+  - name: CL2_INFORMER_ENABLE_WATCHLIST
+    value: "true"
+  - name: CL2_REALISTIC_POD_SIZE_KB
+    value: "30"
+  - name: GOMEMLIMIT
+    value: "32GiB"
 
 - labels:
     preset-kops-scalability-ec2-5000-node: "true"
@@ -522,11 +543,11 @@ presets:
   - name: KUBE_NODE_COUNT
     value: "5000"
   - name: CONTROL_PLANE_SIZE
-    value: "c8i.24xlarge,c8a.24xlarge,c8id.24xlarge,c7a.24xlarge"
-  # - name: ADDONS_NODE_SIZE
-  #   value: "c3-standard-44"
-  - name: CL2_ENABLE_INFORMER_LATENCY_TEST
-    value: "false"
+    value: "c8a.24xlarge,m8a.24xlarge,r8a.24xlarge"
+  - name: ADDONS_NODE_SIZE
+    value: "m8a.12xlarge"
+    # value: "m8a.12xlarge,r8a.12xlarge"
+    # waiting on https://github.com/kubernetes/kops/pull/19091
   - name: ETCD_QUOTA_BACKEND_BYTES
     value: "21474836480"
   - name: ETCD_WATCH_PROGRESS_NOTIFY_INTERVAL
@@ -538,8 +559,62 @@ presets:
   #   value: "16Gi"
   # - name: CL2_REALISTIC_POD
   #   value: "true"
+  - name: GOMEMLIMIT
+    value: "32GiB"
 
+- labels:
+    preset-kops-scalability-gce-non-experimental: "true"
+  env: []
 
 - labels:
     preset-kops-scalability-gce-experimental: "true"
-  env: []
+  env:
+  - name: EXPERIMENT_VARIANT
+    value: ""
+
+- labels:
+    preset-kops-scalability-ec2-experimental: "true"
+  env:
+  - name: EXPERIMENT_VARIANT
+    value: ""
+  - name: CONTROL_PLANE_COUNT
+    value: "3"
+  - name: CL2_EXECSERVICE_CPU_REQUESTS
+    value: "8"
+  - name: CL2_EXECSERVICE_MEMORY_REQUESTS
+    value: "16Gi"
+  - name: CL2_REALISTIC_POD
+    value: "true"
+  - name: CL2_RESTART_APISERVER
+    value: "true"
+  - name: CL2_ENABLE_INFORMER_LATENCY_TEST
+    value: "true"
+  - name: CL2_INFORMER_RUN_ON_CONTROL_PLANE
+    value: "true"
+  - name: CL2_INFORMER_ENABLE_WATCHLIST
+    value: "true"
+  - name: CL2_REALISTIC_POD_SIZE_KB
+    value: "20"
+  - name: PROMETHEUS_SCRAPE_ETCD
+    value: "true"
+
+### Env variables shared by the apiserver request cost benchmark jobs.
+- labels:
+    preset-benchmark-apiserver-request-cost: "true"
+  env:
+  - name: WHAT
+    value: ./test/integration/apiserver/flowcontrol/cost
+  - name: KUBE_CACHE_MUTATION_DETECTOR
+    value: "false"
+  - name: KUBE_TIMEOUT
+    value: --timeout=45m
+  - name: SHORT
+    value: --short=false
+  - name: FULL_LOG
+    value: "true"
+  # gotestsum marks benchmarks as failed in JUnit XML because Go's test2json
+  # does not emit per-benchmark pass events (golang/go#66825, gotestsum#413).
+  - name: KUBE_JUNIT_REPORT_DIR
+    value: /tmp/junit
+  - name: KUBE_TEST_ARGS
+    value: "-run=^$ -bench=^BenchmarkRequestCost$"

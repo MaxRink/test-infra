@@ -15,7 +15,7 @@ presubmits:
     - ^main$
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
         - runner.sh
         args:
@@ -57,7 +57,7 @@ presubmits:
     - ^main$
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
         - "./scripts/ci-build.sh"
         resources:
@@ -89,7 +89,7 @@ presubmits:
     - ^main$
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -134,7 +134,7 @@ presubmits:
     - ^main$
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -180,7 +180,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -224,7 +224,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -262,7 +262,7 @@ presubmits:
     - ^main$
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
         - "runner.sh"
         - "make"
@@ -299,7 +299,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -340,7 +340,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
         - runner.sh
         args:
@@ -407,7 +407,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
         - runner.sh
         args:
@@ -492,7 +492,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
           command:
             - runner.sh
           args:
@@ -536,7 +536,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
           command:
             - runner.sh
           args:
@@ -582,7 +582,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
           command:
             - runner.sh
           args:
@@ -628,7 +628,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
           command:
             - runner.sh
           args:
@@ -643,6 +643,10 @@ presubmits:
             - name: KUBERNETES_VERSION
               value: latest
             - name: AZURE_CONTROL_PLANE_MACHINE_TYPE
+              value: Standard_D8s_v3
+            # Some DRA tests require nodes with more than the default 2 CPU.
+            # https://github.com/kubernetes/kubernetes/blob/c921933e39782a84840db3abd346154d9f0d7084/test/e2e/dra/dra_node_allocatable_resources.go#L888
+            - name: AZURE_NODE_MACHINE_TYPE
               value: Standard_D8s_v3
           securityContext:
             privileged: true
@@ -666,7 +670,7 @@ presubmits:
     - ^main$
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -704,7 +708,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         args:
           - runner.sh
           - "./scripts/ci-e2e.sh"
@@ -745,7 +749,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
           args:
             - runner.sh
             - "./scripts/ci-e2e.sh"
@@ -782,7 +786,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -830,7 +834,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
           command:
             - runner.sh
           args:
@@ -882,7 +886,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         - ./scripts/ci-entrypoint.sh
@@ -973,7 +977,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
           args:
             - runner.sh
             - "./scripts/ci-e2e.sh"
@@ -1013,7 +1017,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -1066,7 +1070,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -1075,7 +1079,7 @@ presubmits:
           - name: GINKGO_FOCUS
             value: \[KubeRay\]
           - name: GINKGO_SKIP
-            value: ""
+            value: \[KubeRay-Compat\]
           - name: TEST_CCM
             value: "true"
         securityContext:
@@ -1092,6 +1096,57 @@ presubmits:
       testgrid-tab-name: capz-pr-e2e-kuberay-main
       testgrid-alert-email: k8s-infra-staging-cluster-api-azure@kubernetes.io
       description: Runs KubeRay end-to-end tests on AKS and self-managed clusters with in-development Kubernetes.
+  - name: pull-cluster-api-provider-azure-e2e-kuberay-compat
+    cluster: eks-prow-build-cluster
+    path_alias: "sigs.k8s.io/cluster-api-provider-azure"
+    always_run: false
+    optional: true
+    decorate: true
+    run_if_changed: '^(scripts\/kuberay-compat\.sh|scripts\/kuberay-compat-values\/v[0-9]+\.[0-9]+\.yaml|test\/e2e\/azure_kuberay_compat\.go)$'
+    decoration_config:
+      timeout: 4h
+    max_concurrency: 2
+    labels:
+      preset-dind-enabled: "true"
+      preset-kind-volume-mounts: "true"
+      preset-azure-community: "true"
+    branches:
+    - ^main$
+    spec:
+      serviceAccountName: azure
+      containers:
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
+        command:
+          - runner.sh
+        args:
+          - ./scripts/ci-e2e.sh
+        env:
+          - name: GINKGO_FOCUS
+            value: \[KubeRay-Compat\]
+          - name: GINKGO_SKIP
+            value: ""
+          - name: KUBERAY_COMPAT_AKS_KUBERNETES_VERSION
+            value: "stable-1.36"
+          - name: KUBERAY_COMPAT_KUBERAY_VERSION
+            value: "1.7.0"
+          - name: KUBERAY_COMPAT_RAY_IMAGE
+            value: "rayproject/ray:2.58.0"
+          - name: KUBERAY_COMPAT_NODE_MACHINE_TYPE
+            value: "Standard_D4as_v5"
+        securityContext:
+          privileged: true
+        resources:
+          limits:
+            cpu: 4
+            memory: 9Gi
+          requests:
+            cpu: 4
+            memory: 9Gi
+    annotations:
+      testgrid-dashboards: sig-cluster-lifecycle-cluster-api-provider-azure
+      testgrid-tab-name: capz-pr-e2e-kuberay-compat-main
+      testgrid-alert-email: k8s-infra-staging-cluster-api-azure@kubernetes.io
+      description: Runs the upstream KubeRay e2e suites (KubeRay 1.7.0, Ray 2.58.0) on an AKS Kubernetes 1.36 cluster.
   - name: pull-cluster-api-provider-azure-e2e-multikueue
     cluster: eks-prow-build-cluster
     path_alias: "sigs.k8s.io/cluster-api-provider-azure"
@@ -1116,7 +1171,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -1158,7 +1213,7 @@ presubmits:
     spec:
       serviceAccountName: azure
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:

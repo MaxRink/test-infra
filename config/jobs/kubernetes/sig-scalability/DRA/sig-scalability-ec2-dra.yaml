@@ -52,7 +52,7 @@ periodics:
     description: "Uses kops to run k8s.io/perf-tests/run-e2e.sh against a 500-node AWS cluster with DRA enabled"
   spec:
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       imagePullPolicy: Always
       command:
       - runner.sh
@@ -72,7 +72,7 @@ periodics:
   - "perfDashBuildsCount: 270"
   - "perfDashJobType: performance"
   cluster: eks-prow-build-cluster
-  cron: "1 7 * * 2,4,6" # Tue/Thu/Sat 07:01 UTC; alternates with the 5k load test (Sun/Mon/Wed/Fri)
+  cron: "1 7 * * 2,4,6" # Tue/Thu/Sat 07:01 UTC
   labels:
     preset-aws-ssh: "true"
     preset-aws-credential-boskos-scale-001-kops: "true"
@@ -112,7 +112,7 @@ periodics:
     description: "Uses kops to run k8s.io/perf-tests/run-e2e.sh against a 5000-node AWS cluster with DRA enabled"
   spec:
     containers:
-    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+    - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       imagePullPolicy: Always
       command:
       - runner.sh
@@ -160,7 +160,7 @@ presubmits:
       testgrid-tab-name: pull-perf-tests-ec2-500-node-dra-with-workload
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:

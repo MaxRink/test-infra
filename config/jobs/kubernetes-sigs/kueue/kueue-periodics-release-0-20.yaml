@@ -3,7 +3,8 @@ periodics:
     name: periodic-kueue-test-unit-shard-0-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-unit-shard-0-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -20,10 +21,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: public.ecr.aws/docker/library/golang:1.26
+        - image: public.ecr.aws/docker/library/golang:1.27
           env:
             - name: GO_TEST_FLAGS
               value: "-race -count 3"
@@ -48,7 +49,8 @@ periodics:
     name: periodic-kueue-test-unit-shard-1-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-unit-shard-1-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -65,15 +67,15 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: public.ecr.aws/docker/library/golang:1.26
+        - image: public.ecr.aws/docker/library/golang:1.27
           env:
             - name: GO_TEST_FLAGS
               value: "-race -count 3"
             - name: GOMAXPROCS
-              value: "4"
+              value: "7"
             - name: UNIT_SHARD_INDEX
               value: "1"
             - name: UNIT_TOTAL_SHARDS
@@ -84,16 +86,17 @@ periodics:
             - test
           resources:
             requests:
-              cpu: "3400m"
-              memory: "6Gi"
+              cpu: "7000m"
+              memory: "10Gi"
             limits:
-              cpu: "3400m"
-              memory: "6Gi"
+              cpu: "7000m"
+              memory: "10Gi"
   - interval: 24h
     name: periodic-kueue-test-fuzz-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-fuzz-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -107,10 +110,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: public.ecr.aws/docker/library/golang:1.26
+        - image: public.ecr.aws/docker/library/golang:1.27
           env:
             - name: GOMAXPROCS
               value: "1"
@@ -129,7 +132,8 @@ periodics:
     name: periodic-kueue-verify-website-links-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-verify-website-links-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -146,10 +150,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           command:
             - runner.sh
           args:
@@ -169,7 +173,8 @@ periodics:
     name: periodic-kueue-test-integration-shard-0-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-integration-shard-0-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -186,10 +191,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: public.ecr.aws/docker/library/golang:1.26
+        - image: public.ecr.aws/docker/library/golang:1.27
           command:
             - make
           args:
@@ -204,15 +209,16 @@ periodics:
           resources:
             requests:
               cpu: "7000m"
-              memory: "14Gi"
+              memory: "16Gi"
             limits:
               cpu: "7000m"
-              memory: "14Gi"
+              memory: "16Gi"
   - interval: 12h
     name: periodic-kueue-test-integration-shard-1-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-integration-shard-1-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -229,10 +235,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: public.ecr.aws/docker/library/golang:1.26
+        - image: public.ecr.aws/docker/library/golang:1.27
           command:
             - make
           args:
@@ -247,15 +253,16 @@ periodics:
           resources:
             requests:
               cpu: "7000m"
-              memory: "14Gi"
+              memory: "16Gi"
             limits:
               cpu: "7000m"
-              memory: "14Gi"
+              memory: "16Gi"
   - interval: 12h
     name: periodic-kueue-test-integration-shard-2-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-integration-shard-2-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -272,10 +279,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: public.ecr.aws/docker/library/golang:1.26
+        - image: public.ecr.aws/docker/library/golang:1.27
           command:
             - make
           args:
@@ -290,15 +297,16 @@ periodics:
           resources:
             requests:
               cpu: "3500m"
-              memory: "14Gi"
+              memory: "16Gi"
             limits:
               cpu: "3500m"
-              memory: "14Gi"
+              memory: "16Gi"
   - interval: 12h
     name: periodic-kueue-test-integration-shard-3-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-integration-shard-3-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -315,10 +323,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: public.ecr.aws/docker/library/golang:1.26
+        - image: public.ecr.aws/docker/library/golang:1.27
           command:
             - make
           args:
@@ -333,15 +341,16 @@ periodics:
           resources:
             requests:
               cpu: "3500m"
-              memory: "14Gi"
+              memory: "16Gi"
             limits:
               cpu: "3500m"
-              memory: "14Gi"
+              memory: "16Gi"
   - interval: 12h
     name: periodic-kueue-test-integration-multikueue-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-integration-multikueue-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -358,10 +367,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: public.ecr.aws/docker/library/golang:1.26
+        - image: public.ecr.aws/docker/library/golang:1.27
           command:
             - make
           args:
@@ -372,15 +381,16 @@ periodics:
           resources:
             requests:
               cpu: "2500m"
-              memory: "14Gi"
+              memory: "16Gi"
             limits:
               cpu: "2500m"
-              memory: "14Gi"
+              memory: "16Gi"
   - interval: 12h
     name: periodic-kueue-test-scheduling-perf-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-scheduling-perf-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -397,10 +407,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: public.ecr.aws/docker/library/golang:1.26
+        - image: public.ecr.aws/docker/library/golang:1.27
           command:
             - make
           args:
@@ -419,7 +429,8 @@ periodics:
     name: periodic-kueue-test-multikueue-perf-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-multikueue-perf-release-0-20
       # Enable TestGrid email alerts after calibrating expectations from at least five CI runs.
       description: "Run periodic kueue MultiKueue performance test"
@@ -435,10 +446,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: public.ecr.aws/docker/library/golang:1.26
+        - image: public.ecr.aws/docker/library/golang:1.27
           command:
             - make
           args:
@@ -457,7 +468,8 @@ periodics:
     name: periodic-kueue-test-tas-scheduling-perf-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-tas-scheduling-perf-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -474,10 +486,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: public.ecr.aws/docker/library/golang:1.26
+        - image: public.ecr.aws/docker/library/golang:1.27
           command:
             - make
           args:
@@ -496,7 +508,8 @@ periodics:
     name: periodic-kueue-test-tas-dra-scheduling-perf-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-tas-dra-scheduling-perf-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -513,10 +526,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: public.ecr.aws/docker/library/golang:1.26
+        - image: public.ecr.aws/docker/library/golang:1.27
           command:
             - make
           args:
@@ -535,7 +548,8 @@ periodics:
     name: periodic-kueue-test-large-scale-scheduling-perf-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-large-scale-scheduling-perf-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -552,10 +566,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: public.ecr.aws/docker/library/golang:1.26
+        - image: public.ecr.aws/docker/library/golang:1.27
           command:
             - make
           args:
@@ -571,198 +585,11 @@ periodics:
               cpu: "7"
               memory: "26Gi"
   - interval: 12h
-    name: periodic-kueue-test-e2e-baseline-release-0-20-1-34
-    cluster: eks-prow-build-cluster
-    annotations:
-      testgrid-dashboards: sig-scheduling
-      testgrid-tab-name: periodic-kueue-test-e2e-baseline-release-0-20-1-34
-      testgrid-alert-email: kueue-alerts@kubernetes.io
-      testgrid-num-failures-to-alert: '1'
-      description: "Run periodic kueue baseline end to end tests for Kubernetes 1.34"
-      testgrid-num-columns-recent: '30'
-    labels:
-      preset-dind-enabled: "true"
-      preset-kind-volume-mounts: "true"
-    extra_refs:
-      - org: kubernetes-sigs
-        repo: kueue
-        base_ref: release-0.20
-        path_alias: kubernetes-sigs/kueue
-    decorate: true
-    decoration_config:
-      timeout: 1h
-      pod_unscheduled_timeout: 14m
-    spec:
-      containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
-          env:
-            - name: E2E_K8S_VERSION
-              value: "1.34"
-            - name: BASE_BUILDER_IMAGE
-              value: public.ecr.aws/docker/library/golang
-          command:
-            # generic runner script, handles DIND, bazelrc for caching, etc.
-            - runner.sh
-          args:
-            - make
-            - kind-image-build
-            - test-e2e-baseline
-          # docker-in-docker needs privileged mode
-          securityContext:
-            privileged: true
-          resources:
-            requests:
-              cpu: "3800m"
-              memory: "10Gi"
-            limits:
-              cpu: "3800m"
-              memory: "10Gi"
-  - interval: 12h
-    name: periodic-kueue-test-e2e-extended-shard-0-release-0-20-1-34
-    cluster: eks-prow-build-cluster
-    annotations:
-      testgrid-dashboards: sig-scheduling
-      testgrid-tab-name: periodic-kueue-test-e2e-extended-shard-0-release-0-20-1-34
-      testgrid-alert-email: kueue-alerts@kubernetes.io
-      testgrid-num-failures-to-alert: '1'
-      description: "Run periodic kueue extended end to end tests shard 0 for Kubernetes 1.34"
-      testgrid-num-columns-recent: '30'
-    labels:
-      preset-dind-enabled: "true"
-      preset-kind-volume-mounts: "true"
-    extra_refs:
-      - org: kubernetes-sigs
-        repo: kueue
-        base_ref: release-0.20
-        path_alias: kubernetes-sigs/kueue
-    decorate: true
-    decoration_config:
-      timeout: 1h
-      pod_unscheduled_timeout: 14m
-    spec:
-      containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
-          env:
-            - name: E2E_K8S_VERSION
-              value: "1.34"
-            - name: BASE_BUILDER_IMAGE
-              value: public.ecr.aws/docker/library/golang
-          command:
-            # generic runner script, handles DIND, bazelrc for caching, etc.
-            - runner.sh
-          args:
-            - make
-            - kind-image-build
-            - test-e2e-extended-shard-0
-          # docker-in-docker needs privileged mode
-          securityContext:
-            privileged: true
-          resources:
-            requests:
-              cpu: "3400m"
-              memory: "10Gi"
-            limits:
-              cpu: "3400m"
-              memory: "10Gi"
-  - interval: 12h
-    name: periodic-kueue-test-e2e-extended-shard-1-release-0-20-1-34
-    cluster: eks-prow-build-cluster
-    annotations:
-      testgrid-dashboards: sig-scheduling
-      testgrid-tab-name: periodic-kueue-test-e2e-extended-shard-1-release-0-20-1-34
-      testgrid-alert-email: kueue-alerts@kubernetes.io
-      testgrid-num-failures-to-alert: '1'
-      description: "Run periodic kueue extended end to end tests shard 1 for Kubernetes 1.34"
-      testgrid-num-columns-recent: '30'
-    labels:
-      preset-dind-enabled: "true"
-      preset-kind-volume-mounts: "true"
-    extra_refs:
-      - org: kubernetes-sigs
-        repo: kueue
-        base_ref: release-0.20
-        path_alias: kubernetes-sigs/kueue
-    decorate: true
-    decoration_config:
-      timeout: 1h
-      pod_unscheduled_timeout: 14m
-    spec:
-      containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
-          env:
-            - name: E2E_K8S_VERSION
-              value: "1.34"
-            - name: BASE_BUILDER_IMAGE
-              value: public.ecr.aws/docker/library/golang
-          command:
-            # generic runner script, handles DIND, bazelrc for caching, etc.
-            - runner.sh
-          args:
-            - make
-            - kind-image-build
-            - test-e2e-extended-shard-1
-          # docker-in-docker needs privileged mode
-          securityContext:
-            privileged: true
-          resources:
-            requests:
-              cpu: "3800m"
-              memory: "10Gi"
-            limits:
-              cpu: "3800m"
-              memory: "10Gi"
-  - interval: 12h
-    name: periodic-kueue-test-e2e-extended-shard-2-release-0-20-1-34
-    cluster: eks-prow-build-cluster
-    annotations:
-      testgrid-dashboards: sig-scheduling
-      testgrid-tab-name: periodic-kueue-test-e2e-extended-shard-2-release-0-20-1-34
-      testgrid-alert-email: kueue-alerts@kubernetes.io
-      testgrid-num-failures-to-alert: '1'
-      description: "Run periodic kueue extended end to end tests shard 2 for Kubernetes 1.34"
-      testgrid-num-columns-recent: '30'
-    labels:
-      preset-dind-enabled: "true"
-      preset-kind-volume-mounts: "true"
-    extra_refs:
-      - org: kubernetes-sigs
-        repo: kueue
-        base_ref: release-0.20
-        path_alias: kubernetes-sigs/kueue
-    decorate: true
-    decoration_config:
-      timeout: 1h
-      pod_unscheduled_timeout: 14m
-    spec:
-      containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
-          env:
-            - name: E2E_K8S_VERSION
-              value: "1.34"
-            - name: BASE_BUILDER_IMAGE
-              value: public.ecr.aws/docker/library/golang
-          command:
-            # generic runner script, handles DIND, bazelrc for caching, etc.
-            - runner.sh
-          args:
-            - make
-            - kind-image-build
-            - test-e2e-extended-shard-2
-          # docker-in-docker needs privileged mode
-          securityContext:
-            privileged: true
-          resources:
-            requests:
-              cpu: "3400m"
-              memory: "10Gi"
-            limits:
-              cpu: "3400m"
-              memory: "10Gi"
-  - interval: 12h
     name: periodic-kueue-test-e2e-baseline-release-0-20-1-35
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-baseline-release-0-20-1-35
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -779,10 +606,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: E2E_K8S_VERSION
               value: "1.35"
@@ -809,7 +636,8 @@ periodics:
     name: periodic-kueue-test-e2e-extended-shard-0-release-0-20-1-35
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-extended-shard-0-release-0-20-1-35
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -826,10 +654,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: E2E_K8S_VERSION
               value: "1.35"
@@ -856,7 +684,8 @@ periodics:
     name: periodic-kueue-test-e2e-extended-shard-1-release-0-20-1-35
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-extended-shard-1-release-0-20-1-35
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -873,10 +702,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: E2E_K8S_VERSION
               value: "1.35"
@@ -903,7 +732,8 @@ periodics:
     name: periodic-kueue-test-e2e-extended-shard-2-release-0-20-1-35
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-extended-shard-2-release-0-20-1-35
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -920,10 +750,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: E2E_K8S_VERSION
               value: "1.35"
@@ -950,7 +780,8 @@ periodics:
     name: periodic-kueue-test-e2e-baseline-release-0-20-1-36
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-baseline-release-0-20-1-36
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -967,10 +798,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: E2E_K8S_VERSION
               value: "1.36"
@@ -997,7 +828,8 @@ periodics:
     name: periodic-kueue-test-e2e-extended-shard-0-release-0-20-1-36
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-extended-shard-0-release-0-20-1-36
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1014,10 +846,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: E2E_K8S_VERSION
               value: "1.36"
@@ -1044,7 +876,8 @@ periodics:
     name: periodic-kueue-test-e2e-extended-shard-1-release-0-20-1-36
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-extended-shard-1-release-0-20-1-36
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1061,10 +894,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: E2E_K8S_VERSION
               value: "1.36"
@@ -1091,7 +924,8 @@ periodics:
     name: periodic-kueue-test-e2e-extended-shard-2-release-0-20-1-36
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-extended-shard-2-release-0-20-1-36
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1108,10 +942,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: E2E_K8S_VERSION
               value: "1.36"
@@ -1138,7 +972,8 @@ periodics:
     name: periodic-kueue-test-e2e-baseline-release-0-20-1-37
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-baseline-release-0-20-1-37
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1155,10 +990,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: E2E_K8S_VERSION
               value: "1.37"
@@ -1185,7 +1020,8 @@ periodics:
     name: periodic-kueue-test-e2e-extended-shard-0-release-0-20-1-37
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-extended-shard-0-release-0-20-1-37
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1202,10 +1038,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: E2E_K8S_VERSION
               value: "1.37"
@@ -1232,7 +1068,8 @@ periodics:
     name: periodic-kueue-test-e2e-extended-shard-1-release-0-20-1-37
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-extended-shard-1-release-0-20-1-37
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1249,10 +1086,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: E2E_K8S_VERSION
               value: "1.37"
@@ -1279,7 +1116,8 @@ periodics:
     name: periodic-kueue-test-e2e-extended-shard-2-release-0-20-1-37
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-extended-shard-2-release-0-20-1-37
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1296,10 +1134,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: E2E_K8S_VERSION
               value: "1.37"
@@ -1326,7 +1164,8 @@ periodics:
     name: periodic-kueue-test-e2e-multikueue-baseline-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-multikueue-baseline-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1343,10 +1182,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1371,7 +1210,8 @@ periodics:
     name: periodic-kueue-test-e2e-multikueue-extended-shard-0-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-multikueue-extended-shard-0-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1388,10 +1228,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1416,7 +1256,8 @@ periodics:
     name: periodic-kueue-test-e2e-multikueue-extended-ray-autoscaling-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-multikueue-extended-ray-autoscaling-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1433,10 +1274,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1459,7 +1300,8 @@ periodics:
     name: periodic-kueue-test-e2e-multikueue-extended-shard-1-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-multikueue-extended-shard-1-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1476,10 +1318,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1504,7 +1346,8 @@ periodics:
     name: periodic-kueue-test-e2e-multikueue-sequential-shard-0-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-multikueue-sequential-shard-0-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1521,10 +1364,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1549,7 +1392,8 @@ periodics:
     name: periodic-kueue-test-e2e-multikueue-sequential-shard-1-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-multikueue-sequential-shard-1-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1566,10 +1410,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1594,7 +1438,8 @@ periodics:
     name: periodic-kueue-test-e2e-tas-baseline-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-tas-baseline-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1611,10 +1456,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1639,7 +1484,8 @@ periodics:
     name: periodic-kueue-test-e2e-tas-extended-shard-0-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-tas-extended-shard-0-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1656,10 +1502,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1684,7 +1530,8 @@ periodics:
     name: periodic-kueue-test-e2e-tas-extended-shard-1-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-tas-extended-shard-1-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1701,10 +1548,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1729,7 +1576,8 @@ periodics:
     name: periodic-kueue-test-e2e-tas-was-baseline-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-tas-was-baseline-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1746,10 +1594,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1774,7 +1622,8 @@ periodics:
     name: periodic-kueue-test-e2e-tas-was-extended-shard-0-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-tas-was-extended-shard-0-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1791,10 +1640,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1819,7 +1668,8 @@ periodics:
     name: periodic-kueue-test-e2e-tas-was-extended-shard-1-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-tas-was-extended-shard-1-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1836,10 +1686,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1864,7 +1714,8 @@ periodics:
     name: periodic-kueue-test-e2e-sequential-baseline-shard-0-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-sequential-baseline-shard-0-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1881,10 +1732,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1909,7 +1760,8 @@ periodics:
     name: periodic-kueue-test-e2e-sequential-baseline-shard-1-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-sequential-baseline-shard-1-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1926,10 +1778,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1954,7 +1806,8 @@ periodics:
     name: periodic-kueue-test-e2e-sequential-extended-shard-0-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-sequential-extended-shard-0-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -1971,10 +1824,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -1999,7 +1852,8 @@ periodics:
     name: periodic-kueue-test-e2e-sequential-extended-shard-1-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-sequential-extended-shard-1-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -2016,10 +1870,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -2044,7 +1898,8 @@ periodics:
     name: periodic-kueue-test-e2e-certmanager-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-certmanager-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -2061,10 +1916,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -2089,7 +1944,8 @@ periodics:
     name: periodic-kueue-test-e2e-dra-baseline-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-dra-baseline-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -2106,10 +1962,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -2134,7 +1990,8 @@ periodics:
     name: periodic-kueue-test-e2e-multikueue-dra-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-multikueue-dra-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -2151,10 +2008,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -2179,7 +2036,8 @@ periodics:
     name: periodic-kueue-test-e2e-dra-counter-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-dra-counter-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -2196,10 +2054,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -2224,7 +2082,8 @@ periodics:
     name: periodic-kueue-test-e2e-dra-capacity-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-dra-capacity-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -2241,10 +2100,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -2269,7 +2128,8 @@ periodics:
     name: periodic-kueue-test-e2e-k8s-release-0-20-was
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-k8s-release-0-20-was
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -2286,10 +2146,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -2312,7 +2172,8 @@ periodics:
     name: periodic-kueue-test-e2e-kueueviz-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-test-e2e-kueueviz-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -2329,10 +2190,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           env:
             - name: BASE_BUILDER_IMAGE
               value: public.ecr.aws/docker/library/golang
@@ -2357,7 +2218,8 @@ periodics:
     name: periodic-kueue-verify-ci-build-times-release-0-20
     cluster: eks-prow-build-cluster
     annotations:
-      testgrid-dashboards: sig-scheduling
+      karpenter.sh/do-not-disrupt: "5m"
+      testgrid-dashboards: sig-scheduling-kueue, sig-scheduling-kueue-periodics
       testgrid-tab-name: periodic-kueue-verify-ci-build-times-release-0-20
       testgrid-alert-email: kueue-alerts@kubernetes.io
       testgrid-num-failures-to-alert: '1'
@@ -2374,10 +2236,10 @@ periodics:
     decorate: true
     decoration_config:
       timeout: 1h
-      pod_unscheduled_timeout: 14m
+      pod_unscheduled_timeout: 18m
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           command:
             - runner.sh
           args:

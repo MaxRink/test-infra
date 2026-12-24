@@ -12,12 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# This file contains common variables and lists for generating kops prow jobs.
+"""Common configuration for generating kOps Prow jobs."""
 
 # pylint: disable=line-too-long
 skip_jobs = []
 
-image = "us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master"
+image = "us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master"
 
 k8s_versions = [
     "master",
@@ -35,7 +35,8 @@ kops_versions = [
 ]
 
 def drop_unsupported_versions(original_list, version_to_drop):
-    return list(filter(lambda item: item not in version_to_drop, original_list))
+    """Return the supported versions in their original order."""
+    return [version for version in original_list if version not in version_to_drop]
 
 # AWS distributions
 aws_distro_options = {
@@ -64,14 +65,12 @@ aws_distro_options = {
 
 # GCE distributions
 gce_distro_options = {
-    # COS 121 was pinned down to containerd 2.0.7 and cannot reach the 2.1.0 floor
-    # kops 1.37 requires.
-    "cos121": ['1.35'],
-    "cos121arm64": ['1.35'],
     "cos125": kops_versions,
     "cos125arm64": kops_versions,
     "cos129": drop_unsupported_versions(kops_versions, ['1.35']),
     "cos129arm64": drop_unsupported_versions(kops_versions, ['1.35']),
+    "cos133": kops_versions,
+    "cos133arm64": kops_versions,
     "cosdev": kops_versions,
     "cosdevarm64": kops_versions,
     "debian12": kops_versions,

@@ -17,7 +17,7 @@ periodics:
   spec:
     serviceAccountName: azure
     containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -61,7 +61,7 @@ periodics:
   spec:
     serviceAccountName: azure
     containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -108,7 +108,7 @@ periodics:
   spec:
     serviceAccountName: azure
     containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -123,6 +123,10 @@ periodics:
         - name: KUBERNETES_VERSION
           value: latest
         - name: AZURE_CONTROL_PLANE_MACHINE_TYPE
+          value: Standard_D8s_v3
+        # Some DRA tests require nodes with more than the default 2 CPU.
+        # https://github.com/kubernetes/kubernetes/blob/c921933e39782a84840db3abd346154d9f0d7084/test/e2e/dra/dra_node_allocatable_resources.go#L888
+        - name: AZURE_NODE_MACHINE_TYPE
           value: Standard_D8s_v3
         # docker-in-docker needs privileged mode
         securityContext:
@@ -157,7 +161,7 @@ periodics:
   spec:
     serviceAccountName: azure
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
       command:
         - runner.sh
       args:
@@ -200,7 +204,7 @@ periodics:
   spec:
     serviceAccountName: azure
     containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
         command:
           - runner.sh
         args:
@@ -240,7 +244,7 @@ periodics:
       path_alias: k8s.io/test-infra
   spec:
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
       command:
         - runner.sh
       args:
@@ -283,7 +287,7 @@ periodics:
   spec:
     serviceAccountName: azure
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
       command:
         - runner.sh
       args:
@@ -328,7 +332,7 @@ periodics:
   spec:
     serviceAccountName: azure
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
       command:
         - runner.sh
       args:
@@ -371,7 +375,7 @@ periodics:
   spec:
     serviceAccountName: azure
     containers:
-    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20260608-c0707d679d-1.32
+    - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.35
       command:
         - runner.sh
       args:

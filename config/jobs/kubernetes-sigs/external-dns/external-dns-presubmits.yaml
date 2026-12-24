@@ -3,12 +3,14 @@ presubmits:
   - name: pull-external-dns-licensecheck
     cluster: eks-prow-build-cluster
     always_run: true
+    skip_branches:
+      - gh-pages
     decorate: true
     labels:
       preset-service-account: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -29,12 +31,14 @@ presubmits:
   - name: pull-external-dns-unit-test
     cluster: eks-prow-build-cluster
     always_run: true
+    skip_branches:
+      - gh-pages
     decorate: true
     labels:
       preset-service-account: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:

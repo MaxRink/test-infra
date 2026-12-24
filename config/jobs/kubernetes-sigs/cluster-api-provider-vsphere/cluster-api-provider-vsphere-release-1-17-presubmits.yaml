@@ -15,7 +15,7 @@ presubmits:
     path_alias: sigs.k8s.io/cluster-api-provider-vsphere
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -45,7 +45,7 @@ presubmits:
     path_alias: sigs.k8s.io/cluster-api-provider-vsphere
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -78,7 +78,7 @@ presubmits:
     path_alias: sigs.k8s.io/cluster-api-provider-vsphere
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         resources:
           limits:
             cpu: 2
@@ -119,7 +119,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -164,7 +164,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -211,7 +211,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -256,7 +256,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -267,7 +267,7 @@ presubmits:
         - name: KUBERNETES_VERSION_UPGRADE_FROM
           value: "stable-1.37"
         - name: KUBERNETES_VERSION_UPGRADE_TO
-          value: "ci/latest-1.38"
+          value: "stable-1.38"
         # we need privileged mode in order to do docker in docker
         securityContext:
           privileged: true
@@ -304,7 +304,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -349,7 +349,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -397,7 +397,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -442,7 +442,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -469,7 +469,7 @@ presubmits:
       testgrid-tab-name: pr-e2e-supervisor-release-1-17
       description: Runs all e2e tests
 
-  - name: pull-cluster-api-provider-vsphere-e2e-supervisor-8-0-v1alpha2-release-1-17
+  - name: pull-cluster-api-provider-vsphere-e2e-supervisor-8-0-0-v1alpha2-release-1-17
     cluster: k8s-infra-prow-build
     branches:
     - ^release-1.17$
@@ -490,7 +490,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -500,7 +500,7 @@ presubmits:
         - name: GINKGO_FOCUS
           value: "\\[supervisor\\] \\[PR-Blocking\\]"
         - name: VM_OPERATOR_VERSION
-          value: "8.0"
+          value: "8.0.0"
         - name: VM_OPERATOR_API_VERSION
           value: "v1alpha2"
         # we need privileged mode in order to do docker in docker
@@ -517,9 +517,9 @@ presubmits:
             memory: "12Gi"
     annotations:
       testgrid-dashboards: cluster-api-provider-vsphere-1.17
-      testgrid-tab-name: pr-e2e-supervisor-8-0-v1alpha2-release-1-17
+      testgrid-tab-name: pr-e2e-supervisor-8-0-0-v1alpha2-release-1-17
       description: Runs all e2e tests
-  - name: pull-cluster-api-provider-vsphere-e2e-supervisor-9-1-v1alpha2-release-1-17
+  - name: pull-cluster-api-provider-vsphere-e2e-supervisor-9-1-0-v1alpha2-release-1-17
     cluster: k8s-infra-prow-build
     branches:
     - ^release-1.17$
@@ -540,7 +540,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -550,7 +550,7 @@ presubmits:
         - name: GINKGO_FOCUS
           value: "\\[supervisor\\] \\[PR-Blocking\\]"
         - name: VM_OPERATOR_VERSION
-          value: "9.1"
+          value: "9.1.0"
         - name: VM_OPERATOR_API_VERSION
           value: "v1alpha2"
         # we need privileged mode in order to do docker in docker
@@ -567,9 +567,9 @@ presubmits:
             memory: "12Gi"
     annotations:
       testgrid-dashboards: cluster-api-provider-vsphere-1.17
-      testgrid-tab-name: pr-e2e-supervisor-9-1-v1alpha2-release-1-17
+      testgrid-tab-name: pr-e2e-supervisor-9-1-0-v1alpha2-release-1-17
       description: Runs all e2e tests
-  - name: pull-cluster-api-provider-vsphere-e2e-supervisor-9-1-v1alpha5-release-1-17
+  - name: pull-cluster-api-provider-vsphere-e2e-supervisor-9-1-0-v1alpha5-release-1-17
     cluster: k8s-infra-prow-build
     branches:
     - ^release-1.17$
@@ -590,7 +590,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -600,7 +600,7 @@ presubmits:
         - name: GINKGO_FOCUS
           value: "\\[supervisor\\] \\[PR-Blocking\\]"
         - name: VM_OPERATOR_VERSION
-          value: "9.1"
+          value: "9.1.0"
         - name: VM_OPERATOR_API_VERSION
           value: "v1alpha5"
         # we need privileged mode in order to do docker in docker
@@ -617,9 +617,9 @@ presubmits:
             memory: "12Gi"
     annotations:
       testgrid-dashboards: cluster-api-provider-vsphere-1.17
-      testgrid-tab-name: pr-e2e-supervisor-9-1-v1alpha5-release-1-17
+      testgrid-tab-name: pr-e2e-supervisor-9-1-0-v1alpha5-release-1-17
       description: Runs all e2e tests
-  - name: pull-cluster-api-provider-vsphere-e2e-supervisor-9-2-v1alpha2-release-1-17
+  - name: pull-cluster-api-provider-vsphere-e2e-supervisor-9-1-3-v1alpha2-release-1-17
     cluster: k8s-infra-prow-build
     branches:
     - ^release-1.17$
@@ -640,7 +640,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -650,7 +650,7 @@ presubmits:
         - name: GINKGO_FOCUS
           value: "\\[supervisor\\] \\[PR-Blocking\\]"
         - name: VM_OPERATOR_VERSION
-          value: "9.2"
+          value: "9.1.3"
         - name: VM_OPERATOR_API_VERSION
           value: "v1alpha2"
         # we need privileged mode in order to do docker in docker
@@ -667,9 +667,9 @@ presubmits:
             memory: "12Gi"
     annotations:
       testgrid-dashboards: cluster-api-provider-vsphere-1.17
-      testgrid-tab-name: pr-e2e-supervisor-9-2-v1alpha2-release-1-17
+      testgrid-tab-name: pr-e2e-supervisor-9-1-3-v1alpha2-release-1-17
       description: Runs all e2e tests
-  - name: pull-cluster-api-provider-vsphere-e2e-supervisor-9-2-v1alpha5-release-1-17
+  - name: pull-cluster-api-provider-vsphere-e2e-supervisor-9-1-3-v1alpha5-release-1-17
     cluster: k8s-infra-prow-build
     branches:
     - ^release-1.17$
@@ -690,7 +690,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -700,7 +700,7 @@ presubmits:
         - name: GINKGO_FOCUS
           value: "\\[supervisor\\] \\[PR-Blocking\\]"
         - name: VM_OPERATOR_VERSION
-          value: "9.2"
+          value: "9.1.3"
         - name: VM_OPERATOR_API_VERSION
           value: "v1alpha5"
         # we need privileged mode in order to do docker in docker
@@ -717,9 +717,9 @@ presubmits:
             memory: "12Gi"
     annotations:
       testgrid-dashboards: cluster-api-provider-vsphere-1.17
-      testgrid-tab-name: pr-e2e-supervisor-9-2-v1alpha5-release-1-17
+      testgrid-tab-name: pr-e2e-supervisor-9-1-3-v1alpha5-release-1-17
       description: Runs all e2e tests
-  - name: pull-cluster-api-provider-vsphere-e2e-supervisor-9-2-v1alpha6-release-1-17
+  - name: pull-cluster-api-provider-vsphere-e2e-supervisor-9-1-3-v1alpha6-release-1-17
     cluster: k8s-infra-prow-build
     branches:
     - ^release-1.17$
@@ -740,7 +740,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -750,7 +750,7 @@ presubmits:
         - name: GINKGO_FOCUS
           value: "\\[supervisor\\] \\[PR-Blocking\\]"
         - name: VM_OPERATOR_VERSION
-          value: "9.2"
+          value: "9.1.3"
         - name: VM_OPERATOR_API_VERSION
           value: "v1alpha6"
         # we need privileged mode in order to do docker in docker
@@ -767,7 +767,7 @@ presubmits:
             memory: "12Gi"
     annotations:
       testgrid-dashboards: cluster-api-provider-vsphere-1.17
-      testgrid-tab-name: pr-e2e-supervisor-9-2-v1alpha6-release-1-17
+      testgrid-tab-name: pr-e2e-supervisor-9-1-3-v1alpha6-release-1-17
       description: Runs all e2e tests
   - name: pull-cluster-api-provider-vsphere-e2e-vcsim-supervisor-release-1-17
     cluster: eks-prow-build-cluster
@@ -791,7 +791,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -836,7 +836,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -847,7 +847,7 @@ presubmits:
         - name: KUBERNETES_VERSION_UPGRADE_FROM
           value: "stable-1.37"
         - name: KUBERNETES_VERSION_UPGRADE_TO
-          value: "ci/latest-1.38"
+          value: "stable-1.38"
         # we need privileged mode in order to do docker in docker
         securityContext:
           privileged: true
@@ -884,7 +884,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:
@@ -929,7 +929,7 @@ presubmits:
       path_alias: k8s.io/kubernetes
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-1.36
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-1.36
         command:
         - runner.sh
         args:

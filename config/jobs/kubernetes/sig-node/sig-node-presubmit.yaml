@@ -43,7 +43,7 @@ presubmits:
               - --provider=gce
               - --test_args=--ginkgo.skip=\[Slow\]|\[Serial\]|\[Disruptive\]|\[Flaky\]|\[Feature:.+\] --minStartupPods=8
               - --timeout=80m # thinking about making this longer? don't! 80m is a hard cap, and should get down to no more than 60m.
-            image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+            image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             resources:
               limits:
                 cpu: "4"
@@ -80,7 +80,7 @@ presubmits:
         preset-k8s-ssh: "true"
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -127,7 +127,7 @@ presubmits:
         preset-k8s-ssh: "true"
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -174,7 +174,7 @@ presubmits:
         preset-k8s-ssh: "true"
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -219,7 +219,7 @@ presubmits:
       spec:
         serviceAccountName: node-e2e-tests
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -266,7 +266,7 @@ presubmits:
       spec:
         serviceAccountName: node-e2e-tests
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -320,7 +320,7 @@ presubmits:
       spec:
         serviceAccountName: node-e2e-tests
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -329,7 +329,7 @@ presubmits:
               - name: FOCUS
                 value: \[Serial\]
               - name: SKIP
-                value: \[Flaky\]|\[Slow\]|\[Benchmark\]|\[Feature:Eviction\]|\[Feature:DynamicResourceAllocation\]|\[Feature:HugePages\]|\[Feature:PodLevelResources\]
+                value: \[Flaky\]|\[Slow\]|\[Benchmark\]|\[Feature:Eviction\]|\[Feature:NodeSwap\]|\[Feature:DynamicResourceAllocation\]|\[Feature:HugePages\]|\[Feature:PodLevelResources\]
               - name: USE_DOCKERIZED_BUILD
                 value: "true"
               - name: TARGET_BUILD_ARCH
@@ -375,7 +375,7 @@ presubmits:
         testgrid-num-failures-to-alert: "10"
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -432,7 +432,7 @@ presubmits:
         testgrid-num-failures-to-alert: "10"
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             resources:
               limits:
                 cpu: 4
@@ -484,7 +484,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -537,7 +537,7 @@ presubmits:
         testgrid-create-test-group: "true"
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             env:
               - name: GOPATH
                 value: /go
@@ -587,7 +587,7 @@ presubmits:
         description: Runs node e2e tests with ContainerRestartRules and RestartAllContainersOnContainerExits feature gates enabled.
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -641,7 +641,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -649,10 +649,10 @@ presubmits:
               - --node-args=--image-config-file=/home/prow/go/src/k8s.io/test-infra/jobs/e2e_node/containerd/containerd-main/image-config.yaml
               - --deployment=node
               - --gcp-zone=us-central1-b
-              - '--node-test-args=--feature-gates=AllAlpha=true,EventedPLEG=false,PodAndContainerStatsFromCRI=true,GenericWorkload=true --service-feature-gates=AllAlpha=true,AllBeta=true --runtime-config=api/all=true --container-runtime-endpoint=unix:///run/containerd/containerd.sock --container-runtime-process-name=/home/containerd/usr/local/bin/containerd --container-runtime-pid-file= --kubelet-flags="--cgroups-per-qos=true --cgroup-root=/ --runtime-cgroups=/system.slice/containerd.service --feature-gates=PodAndContainerStatsFromCRI=true"'
+              - '--node-test-args=--feature-gates=AllAlpha=true,AllBeta=true,EventedPLEG=false --service-feature-gates=AllAlpha=true,AllBeta=true --runtime-config=api/all=true --container-runtime-endpoint=unix:///run/containerd/containerd.sock --container-runtime-process-name=/home/containerd/usr/local/bin/containerd --container-runtime-pid-file= --kubelet-flags="--cgroups-per-qos=true --cgroup-root=/ --runtime-cgroups=/system.slice/containerd.service"'
               - --node-tests=true
               - --provider=gce
-              - --test_args=--nodes=8 --focus="\[Feature:.+\]" --skip="\[Flaky\]|\[Serial\]|\[Feature:InPlacePodVerticalScaling\]|\[Feature:UserNamespacesSupport]|\[Feature:UserNamespacesPodSecurityStandards\]|\[Feature:KubeletCredentialProviders\]|\[Feature:LockContention\]|\[Feature:SCTPConnectivity\]"
+              - --test_args=--nodes=8 --focus="\[Feature:.+\]" --skip="\[Flaky\]|\[Serial\]|\[Feature:InPlacePodVerticalScaling\]|\[Feature:UserNamespacesSupport]|\[Feature:UserNamespacesPodSecurityStandards\]|\[Feature:KubeletCredentialProviders\]|\[Feature:LockContention\]|\[Feature:SCTPConnectivity\]|\[Feature:SecurityProfileOCI\]"
               - --timeout=65m
             env:
               - name: GOPATH
@@ -690,7 +690,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -739,7 +739,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -786,7 +786,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -833,7 +833,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -885,7 +885,7 @@ presubmits:
         testgrid-tab-name: pr-node-kubelet-serial-containerd-kubetest2
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             env:
               - name: GOPATH
                 value: /go
@@ -925,7 +925,7 @@ presubmits:
         preset-k8s-ssh: "true"
       decorate: true
       decoration_config:
-        timeout: 240m
+        timeout: 290m
       path_alias: k8s.io/kubernetes
       extra_refs:
         - org: kubernetes
@@ -938,7 +938,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             resources:
               limits:
                 cpu: 4
@@ -957,8 +957,8 @@ presubmits:
               - --node-tests=true
               - --provider=gce
               - --runtime-config=api/all=true
-              - --test_args=--timeout=180m --nodes=1 --skip="" --focus="\[FeatureGate:InPlacePodLevelResourcesVerticalScaling\]"
-              - --timeout=180m
+              - '--test_args=--timeout=240m --nodes=1 --label-filter="FeatureGate:InPlacePodLevelResourcesVerticalScaling && !Feature:OffByDefault"'
+              - --timeout=270m
             env:
               - name: GOPATH
                 value: /go
@@ -990,7 +990,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             resources:
               limits:
                 cpu: 4
@@ -1042,7 +1042,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             resources:
               limits:
                 cpu: 4
@@ -1087,7 +1087,7 @@ presubmits:
       spec:
         serviceAccountName: node-e2e-tests
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -1154,7 +1154,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             resources:
               limits:
                 cpu: 4
@@ -1208,7 +1208,7 @@ presubmits:
         testgrid-tab-name: pr-kubelet-serial-gce-e2e-cpu-manager-kubetest2
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             env:
               - name: GOPATH
                 value: /go
@@ -1261,7 +1261,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             resources:
               limits:
                 cpu: 4
@@ -1313,7 +1313,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             resources:
               limits:
                 cpu: 4
@@ -1367,7 +1367,7 @@ presubmits:
         testgrid-tab-name: pr-kubelet-serial-gce-e2e-topology-manager-kubetest2
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             env:
               - name: GOPATH
                 value: /go
@@ -1420,7 +1420,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             resources:
               limits:
                 cpu: 4
@@ -1469,7 +1469,7 @@ presubmits:
         testgrid-tab-name: pull-node-crio-imagefs-e2e
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -1524,7 +1524,7 @@ presubmits:
         testgrid-tab-name: pull-node-crio-userns-serial
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -1576,7 +1576,7 @@ presubmits:
         testgrid-tab-name: pull-node-crio-splitfs-e2e
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -1630,7 +1630,7 @@ presubmits:
         testgrid-tab-name: pull-node-crio-evented-pleg
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -1683,7 +1683,7 @@ presubmits:
         testgrid-tab-name: pr-containerd-evented-pleg-gce-e2e
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -1734,7 +1734,7 @@ presubmits:
         testgrid-tab-name: pull-node-crio-e2e
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             resources:
               limits:
                 cpu: 4
@@ -1790,7 +1790,7 @@ presubmits:
         testgrid-tab-name: pull-node-crio-e2e-canary
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             resources:
               limits:
                 cpu: 4
@@ -1817,6 +1817,125 @@ presubmits:
               - --skip-regex=\[Flaky\]|\[Slow\]|\[Serial\]|\[Feature:InPlacePodVerticalScaling\]|\[Feature:UserNamespacesSupport]|\[Feature:UserNamespacesPodSecurityStandards\]|\[Feature:KubeletCredentialProviders\]|\[Feature:LockContention\]|\[Feature:SCTPConnectivity\]|\[Feature:PodLevelResources\]|\[Alpha\]
               - '--test-args=--container-runtime-endpoint=unix:///var/run/crio/crio.sock --container-runtime-process-name=/usr/local/bin/crio --container-runtime-pid-file= --kubelet-flags="--cgroup-driver=systemd --cgroups-per-qos=true --cgroup-root=/ --runtime-cgroups=/system.slice/crio.service --kubelet-cgroups=/system.slice/kubelet.service" --extra-log="{\"name\": \"crio.log\", \"journalctl\": [\"-u\", \"crio\"]}"'
               - --image-config-file=/home/prow/go/src/k8s.io/test-infra/jobs/e2e_node/crio/latest/image-config-canary.yaml
+
+    - name: pull-node-crio-alpha-features
+      cluster: k8s-infra-prow-build
+      # explicitly needs /test pull-node-crio-alpha-features to run
+      always_run: false
+      # if at all it is run and fails, don't block the PR
+      optional: true
+      skip_report: false
+      branches:
+        # TODO(releng): Remove once repo default branch has been renamed
+        - master
+        - main
+      decorate: true
+      path_alias: k8s.io/kubernetes
+      extra_refs:
+        - org: kubernetes
+          repo: test-infra
+          base_ref: master
+          path_alias: k8s.io/test-infra
+      decoration_config:
+        timeout: 180m
+      labels:
+        preset-service-account: "true"
+        preset-k8s-ssh: "true"
+        preset-pull-kubernetes-e2e: "true"
+        preset-pull-kubernetes-e2e-gce: "true"
+      annotations:
+        testgrid-dashboards: sig-node-cri-o, sig-node-presubmits
+        testgrid-tab-name: pull-node-crio-alpha-features
+        description: Runs the node e2e feature tests with all alpha and beta feature gates enabled on CRI-O
+      spec:
+        containers:
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
+            resources:
+              limits:
+                cpu: 4
+                memory: 6Gi
+              requests:
+                cpu: 4
+                memory: 6Gi
+            env:
+              - name: KUBE_SSH_USER
+                value: core
+              - name: IGNITION_INJECT_GCE_SSH_PUBLIC_KEY_FILE
+                value: "1"
+            command:
+              - runner.sh
+            args:
+              - kubetest2
+              - noop
+              - --test=node
+              - --
+              - --repo-root=.
+              - --gcp-zone=us-central1-b
+              - --parallelism=8
+              - --focus-regex=\[NodeConformance\]|\[Feature:.+\]|\[Feature\]
+              - --skip-regex=\[Flaky\]|\[Slow\]|\[Serial\]|\[Feature:InPlacePodVerticalScaling\]|\[Feature:UserNamespacesSupport]|\[Feature:UserNamespacesPodSecurityStandards\]|\[Feature:KubeletCredentialProviders\]|\[Feature:LockContention\]|\[Feature:SCTPConnectivity\]|\[Feature:PodLevelResources\]
+              # PodAndContainerStatsFromCRI is off: with it, the CRI container metrics and Summary API tests fail on CRI-O (missing cAdvisor metrics and PSI stats).
+              - '--test-args=--feature-gates=AllAlpha=true,AllBeta=true,EventedPLEG=false,PodAndContainerStatsFromCRI=false --service-feature-gates=AllAlpha=true,AllBeta=true,EventedPLEG=false --runtime-config=api/all=true --container-runtime-endpoint=unix:///var/run/crio/crio.sock --container-runtime-process-name=/usr/local/bin/crio --container-runtime-pid-file= --kubelet-flags="--cgroup-driver=systemd --cgroups-per-qos=true --cgroup-root=/ --runtime-cgroups=/system.slice/crio.service --kubelet-cgroups=/system.slice/kubelet.service" --extra-log="{\"name\": \"crio.log\", \"journalctl\": [\"-u\", \"crio\"]}"'
+              - --image-config-file=/home/prow/go/src/k8s.io/test-infra/jobs/e2e_node/crio/latest/image-config.yaml
+
+    - name: pull-node-crio-cri-proxy-all-alpha-serial
+      cluster: k8s-infra-prow-build
+      # explicitly needs /test pull-node-crio-cri-proxy-all-alpha-serial to run
+      always_run: false
+      # if at all it is run and fails, don't block the PR
+      optional: true
+      skip_report: false
+      branches:
+        # TODO(releng): Remove once repo default branch has been renamed
+        - master
+        - main
+      decorate: true
+      path_alias: k8s.io/kubernetes
+      extra_refs:
+        - org: kubernetes
+          repo: test-infra
+          base_ref: master
+          path_alias: k8s.io/test-infra
+      decoration_config:
+        timeout: 180m
+      labels:
+        preset-service-account: "true"
+        preset-k8s-ssh: "true"
+        preset-pull-kubernetes-e2e: "true"
+        preset-pull-kubernetes-e2e-gce: "true"
+      annotations:
+        testgrid-dashboards: sig-node-cri-o, sig-node-presubmits
+        testgrid-tab-name: pull-node-crio-cri-proxy-all-alpha-serial
+        description: Runs the CRI proxy and the serial SecurityProfileOCI node e2e tests with all alpha and beta feature gates enabled on CRI-O
+      spec:
+        containers:
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
+            resources:
+              limits:
+                cpu: 4
+                memory: 6Gi
+              requests:
+                cpu: 4
+                memory: 6Gi
+            env:
+              - name: KUBE_SSH_USER
+                value: core
+              - name: IGNITION_INJECT_GCE_SSH_PUBLIC_KEY_FILE
+                value: "1"
+            command:
+              - runner.sh
+            args:
+              - kubetest2
+              - noop
+              - --test=node
+              - --
+              - --repo-root=.
+              - --gcp-zone=us-central1-b
+              - --parallelism=1
+              - --focus-regex=\[Feature:CriProxy\]|\[Feature:SecurityProfileOCI\].*\[Serial\]
+              - --skip-regex=\[Flaky\]
+              - '--test-args=--cri-proxy-enabled=true --feature-gates=AllAlpha=true,AllBeta=true,EventedPLEG=false --service-feature-gates=AllAlpha=true,AllBeta=true,EventedPLEG=false --runtime-config=api/all=true --container-runtime-endpoint=unix:///var/run/crio/crio.sock --container-runtime-process-name=/usr/local/bin/crio --container-runtime-pid-file= --kubelet-flags="--cgroup-driver=systemd --cgroups-per-qos=true --cgroup-root=/ --runtime-cgroups=/system.slice/crio.service --kubelet-cgroups=/system.slice/kubelet.service" --extra-log="{\"name\": \"crio.log\", \"journalctl\": [\"-u\", \"crio\"]}"'
+              - --image-config-file=/home/prow/go/src/k8s.io/test-infra/jobs/e2e_node/crio/latest/image-config.yaml
     - name: pull-node-crio-kubelet-serial
       cluster: k8s-infra-prow-build
       # explicitly needs /test pull-node-crio-kubelet-serial to run
@@ -1845,7 +1964,7 @@ presubmits:
         testgrid-tab-name: pull-node-crio-kubelet-serial
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -1905,7 +2024,7 @@ presubmits:
         testgrid-tab-name: pull-node-crio-kubelet-serial-slow-disruptive
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -1966,7 +2085,7 @@ presubmits:
         testgrid-tab-name: pull-node-crio-hugepages
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -2026,7 +2145,7 @@ presubmits:
         description: "Executes CPU, Memory and Topology manager e2e tests for crio"
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -2085,7 +2204,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             resources:
               limits:
                 cpu: 4
@@ -2140,7 +2259,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             resources:
               limits:
                 cpu: 4
@@ -2191,7 +2310,7 @@ presubmits:
         testgrid-tab-name: pull-node-crio-memoryqos
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -2245,7 +2364,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -2253,7 +2372,7 @@ presubmits:
               - --deployment=node
               - --env=KUBE_SSH_USER=core
               - --gcp-zone=us-central1-b
-              - '--node-test-args=--service-feature-gates="NodeSwap=true" --feature-gates="NodeSwap=true" --container-runtime-endpoint=unix:///var/run/crio/crio.sock --container-runtime-process-name=/usr/local/bin/crio --container-runtime-pid-file= --kubelet-flags="--fail-swap-on=false --cgroup-driver=systemd --cgroups-per-qos=true --cgroup-root=/ --runtime-cgroups=/system.slice/crio.service --kubelet-cgroups=/system.slice/kubelet.service" --extra-log="{\"name\": \"crio.log\", \"journalctl\": [\"-u\", \"crio\"]}"'
+              - '--node-test-args=--container-runtime-endpoint=unix:///var/run/crio/crio.sock --container-runtime-process-name=/usr/local/bin/crio --container-runtime-pid-file= --kubelet-flags="--fail-swap-on=false --cgroup-driver=systemd --cgroups-per-qos=true --cgroup-root=/ --runtime-cgroups=/system.slice/crio.service --kubelet-cgroups=/system.slice/kubelet.service" --extra-log="{\"name\": \"crio.log\", \"journalctl\": [\"-u\", \"crio\"]}"'
               - --node-tests=true
               - --provider=gce
               - --test_args=--nodes=8 --focus="\[NodeConformance\]|\[Feature:.+\]" --skip="\[Flaky\]|\[Slow\]|\[Serial\]|\[Feature:InPlacePodVerticalScaling\]|\[Feature:UserNamespacesSupport\]|\[Feature:UserNamespacesPodSecurityStandards\]|\[Feature:KubeletCredentialProviders\]|\[Feature:LockContention\]|\[Feature:SCTPConnectivity\]|\[Alpha\]"
@@ -2284,7 +2403,7 @@ presubmits:
         preset-k8s-ssh: "true"
       decorate: true
       decoration_config:
-        timeout: 240m
+        timeout: 290m
       path_alias: k8s.io/kubernetes
       extra_refs:
         - org: kubernetes
@@ -2297,7 +2416,7 @@ presubmits:
           path_alias: github.com/containerd/containerd
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -2307,11 +2426,11 @@ presubmits:
               - --node-args=--image-config-file=/home/prow/go/src/k8s.io/test-infra/jobs/e2e_node/swap/image-config-swap.yaml
               - --env=KUBE_MASTER_EXTRA_METADATA=user-data=/home/prow/go/src/github.com/containerd/containerd/test/e2e/master.yaml,containerd-configure-sh=/home/prow/go/src/github.com/containerd/containerd/cluster/gce/configure.sh,containerd-extra-init-sh=/home/prow/go/src/github.com/containerd/containerd/test/e2e_node/gci-init.sh,containerd-env=/home/prow/go/src/k8s.io/test-infra/jobs/e2e_node/containerd/containerd-main/env
               - --env=KUBE_NODE_EXTRA_METADATA=user-data=/home/prow/go/src/github.com/containerd/containerd/test/e2e/node.yaml,containerd-configure-sh=/home/prow/go/src/github.com/containerd/containerd/cluster/gce/configure.sh,containerd-extra-init-sh=/home/prow/go/src/github.com/containerd/containerd/test/e2e_node/gci-init.sh,containerd-env=/home/prow/go/src/k8s.io/test-infra/jobs/e2e_node/containerd/containerd-main/env
-              - '--node-test-args=--feature-gates=NodeSwap=true --service-feature-gates=NodeSwap=true --container-runtime-endpoint=unix:///run/containerd/containerd.sock --container-runtime-process-name=/usr/bin/containerd --container-runtime-pid-file= --kubelet-flags="--cgroups-per-qos=true --cgroup-root=/ --fail-swap-on=false --runtime-cgroups=/system.slice/containerd.service" --extra-log="{\"name\": \"containerd.log\", \"journalctl\": [\"-u\", \"containerd*\"]}"'
+              - '--node-test-args=--feature-gates=WorkloadControlledSwap=true,PodLevelResources=true,InPlacePodLevelResourcesVerticalScaling=true --service-feature-gates=WorkloadControlledSwap=true,PodLevelResources=true,InPlacePodLevelResourcesVerticalScaling=true --container-runtime-endpoint=unix:///run/containerd/containerd.sock --container-runtime-process-name=/usr/bin/containerd --container-runtime-pid-file= --kubelet-flags="--cgroups-per-qos=true --cgroup-root=/ --fail-swap-on=false --runtime-cgroups=/system.slice/containerd.service" --extra-log="{\"name\": \"containerd.log\", \"journalctl\": [\"-u\", \"containerd*\"]}"'
               - --node-tests=true
               - --provider=gce
-              - --test_args=--nodes=1 --focus="\[Serial\]" --skip="\[Flaky\]|\[Slow\]|\[Benchmark\]|\[Feature:Eviction\]|\[Feature:DynamicResourceAllocation\]|\[Feature:HugePages\]|\[Feature:PodLevelResources\]"
-              - --timeout=180m
+              - '--test_args=--nodes=1 --timeout=3h --focus="\[Serial\]" --skip="\[Flaky\]|\[Slow\]|\[Benchmark\]|\[Feature:Eviction\]|\[Feature:DynamicResourceAllocation\]|\[Feature:HugePages\]|\[Feature:PodLevelResources\]" --label-filter="!Feature:OffByDefault || FeatureGate:WorkloadControlledSwap"'
+              - --timeout=270m
             env:
               - name: GOPATH
                 value: /go
@@ -2350,7 +2469,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -2358,10 +2477,10 @@ presubmits:
               - --deployment=node
               - --env=KUBE_SSH_USER=core
               - --gcp-zone=us-central1-b
-              - '--node-test-args=--feature-gates="NodeSwap=true" --service-feature-gates="NodeSwap=true" --container-runtime-endpoint=unix:///var/run/crio/crio.sock --container-runtime-process-name=/usr/local/bin/crio --container-runtime-pid-file= --kubelet-flags="--fail-swap-on=false --cgroup-driver=systemd --cgroups-per-qos=true --cgroup-root=/ --runtime-cgroups=/system.slice/crio.service --kubelet-cgroups=/system.slice/kubelet.service" --extra-log="{\"name\": \"crio.log\", \"journalctl\": [\"-u\", \"crio\"]}"'
+              - '--node-test-args=--feature-gates="WorkloadControlledSwap=true,PodLevelResources=true,InPlacePodLevelResourcesVerticalScaling=true" --service-feature-gates="WorkloadControlledSwap=true,PodLevelResources=true,InPlacePodLevelResourcesVerticalScaling=true" --container-runtime-endpoint=unix:///var/run/crio/crio.sock --container-runtime-process-name=/usr/local/bin/crio --container-runtime-pid-file= --kubelet-flags="--fail-swap-on=false --cgroup-driver=systemd --cgroups-per-qos=true --cgroup-root=/ --runtime-cgroups=/system.slice/crio.service --kubelet-cgroups=/system.slice/kubelet.service" --extra-log="{\"name\": \"crio.log\", \"journalctl\": [\"-u\", \"crio\"]}"'
               - --node-tests=true
               - --provider=gce
-              - --test_args=--nodes=1 --timeout=4h --focus="\[Serial\]" --skip="\[Flaky\]|\[Slow\]|\[Benchmark\]|\[Feature:Eviction\]|\[Feature:DynamicResourceAllocation\]|\[Feature:HugePages\]|\[Feature:PodLevelResources\]|\[Feature:OffByDefault\]"
+              - '--test_args=--nodes=1 --timeout=4h --focus="\[Serial\]" --skip="\[Flaky\]|\[Slow\]|\[Benchmark\]|\[Feature:Eviction\]|\[Feature:DynamicResourceAllocation\]|\[Feature:HugePages\]|\[Feature:PodLevelResources\]" --label-filter="!Feature:OffByDefault || FeatureGate:WorkloadControlledSwap"'
               - --timeout=270m
               - --node-args=--image-config-file=/home/prow/go/src/k8s.io/test-infra/jobs/e2e_node/swap/image-config-swap-fedora.yaml
             resources:
@@ -2405,7 +2524,7 @@ presubmits:
           path_alias: github.com/containerd/containerd
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -2418,7 +2537,7 @@ presubmits:
               - --parallelism=1
               - --focus-regex=\[Feature:NodeSwap\]|MemoryAllocatableEviction|PriorityMemoryEvictionOrdering
               - --skip-regex=\[Flaky\]|\[Benchmark\]
-              - '--test-args=--feature-gates=NodeSwap=true --service-feature-gates=NodeSwap=true --container-runtime-endpoint=unix:///run/containerd/containerd.sock --container-runtime-process-name=/usr/bin/containerd --container-runtime-pid-file= --kubelet-flags="--cgroups-per-qos=true --cgroup-root=/ --fail-swap-on=false --runtime-cgroups=/system.slice/containerd.service" --extra-log="{\"name\": \"containerd.log\", \"journalctl\": [\"-u\", \"containerd*\"]}"'
+              - '--test-args=--feature-gates=WorkloadControlledSwap=true,PodLevelResources=true,InPlacePodLevelResourcesVerticalScaling=true --service-feature-gates=WorkloadControlledSwap=true,PodLevelResources=true,InPlacePodLevelResourcesVerticalScaling=true --container-runtime-endpoint=unix:///run/containerd/containerd.sock --container-runtime-process-name=/usr/bin/containerd --container-runtime-pid-file= --kubelet-flags="--cgroups-per-qos=true --cgroup-root=/ --fail-swap-on=false --runtime-cgroups=/system.slice/containerd.service" --extra-log="{\"name\": \"containerd.log\", \"journalctl\": [\"-u\", \"containerd*\"]}"'
               - --image-config-file=/home/prow/go/src/k8s.io/test-infra/jobs/e2e_node/swap/image-config-swap.yaml
               - --timeout=180m
             env:
@@ -2459,7 +2578,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -2472,7 +2591,7 @@ presubmits:
               - --parallelism=1
               - --focus-regex=\[Feature:NodeSwap\]|MemoryAllocatableEviction|PriorityMemoryEvictionOrdering
               - --skip-regex=\[Flaky\]|\[Benchmark\]
-              - '--test-args=--feature-gates="NodeSwap=true" --service-feature-gates="NodeSwap=true" --container-runtime-endpoint=unix:///var/run/crio/crio.sock --container-runtime-process-name=/usr/local/bin/crio --container-runtime-pid-file= --kubelet-flags="--fail-swap-on=false --cgroup-driver=systemd --cgroups-per-qos=true --cgroup-root=/ --runtime-cgroups=/system.slice/crio.service --kubelet-cgroups=/system.slice/kubelet.service" --extra-log="{\"name\": \"crio.log\", \"journalctl\": [\"-u\", \"crio\"]}"'
+              - '--test-args=--feature-gates="WorkloadControlledSwap=true,PodLevelResources=true,InPlacePodLevelResourcesVerticalScaling=true" --service-feature-gates="WorkloadControlledSwap=true,PodLevelResources=true,InPlacePodLevelResourcesVerticalScaling=true" --container-runtime-endpoint=unix:///var/run/crio/crio.sock --container-runtime-process-name=/usr/local/bin/crio --container-runtime-pid-file= --kubelet-flags="--fail-swap-on=false --cgroup-driver=systemd --cgroups-per-qos=true --cgroup-root=/ --runtime-cgroups=/system.slice/crio.service --kubelet-cgroups=/system.slice/kubelet.service" --extra-log="{\"name\": \"crio.log\", \"journalctl\": [\"-u\", \"crio\"]}"'
               - --image-config-file=/home/prow/go/src/k8s.io/test-infra/jobs/e2e_node/swap/image-config-swap-fedora.yaml
               - --timeout=270m
             resources:
@@ -2514,7 +2633,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -2566,7 +2685,7 @@ presubmits:
           path_alias: k8s.io/release
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -2621,7 +2740,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -2672,7 +2791,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -2723,7 +2842,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -2774,7 +2893,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -2824,7 +2943,7 @@ presubmits:
         testgrid-tab-name: pull-node-crio-eviction
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -2881,7 +3000,7 @@ presubmits:
         testgrid-tab-name: pull-node-crio-imagefs-separatedisk
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -2937,7 +3056,7 @@ presubmits:
         testgrid-tab-name: pull-node-crio-splitfs-separatedisk
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -2994,7 +3113,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -3048,7 +3167,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -3103,7 +3222,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -3158,7 +3277,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -3210,7 +3329,7 @@ presubmits:
           path_alias: github.com/containerd/containerd
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -3259,7 +3378,7 @@ presubmits:
       spec:
         serviceAccountName: node-e2e-tests
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -3272,7 +3391,7 @@ presubmits:
               - name: IMAGE_CONFIG_FILE
                 value: aws-instance-serial.yaml
               - name: SKIP
-                value: \[Flaky\]|\[Benchmark\]|\[Feature:Eviction\]|\[Feature:DynamicResourceAllocation\]|\[Feature:PodLevelResources\]
+                value: \[Flaky\]|\[Benchmark\]|\[Feature:Eviction\]|\[Feature:NodeSwap\]|\[Feature:DynamicResourceAllocation\]|\[Feature:PodLevelResources\]
             resources:
               limits:
                 cpu: 7
@@ -3307,7 +3426,7 @@ presubmits:
           auxiliary: true
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
             args:
@@ -3371,7 +3490,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -3425,7 +3544,7 @@ presubmits:
           path_alias: k8s.io/test-infra
       spec:
         containers:
-          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+          - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
             command:
               - runner.sh
               - /workspace/scenarios/kubernetes_e2e.py
@@ -3437,7 +3556,7 @@ presubmits:
               - --node-tests=true
               - --provider=gce
               # all criproxy tests are serial, but no need to specify it
-              - --test_args=--nodes=1 --focus="\[Feature:CriProxy\]" --skip="\[Flaky\]"
+              - --test_args=--nodes=1 --focus="\[Feature:CriProxy\]" --skip="\[Flaky\]|\[Feature:SecurityProfileOCI\]"
               - --timeout=120m
             env:
               - name: GOPATH

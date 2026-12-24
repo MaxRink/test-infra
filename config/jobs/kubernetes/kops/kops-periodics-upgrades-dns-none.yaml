@@ -7,7 +7,6 @@ periodics:
   cluster: k8s-infra-kops-prow-build
   cron: '13 3-23/8 * * *'
   labels:
-    preset-service-account: "true"
     preset-k8s-kops-aws-credential: "true"
   max_concurrency: 1
   decorate: true
@@ -27,8 +26,6 @@ periodics:
       args:
       - ./tests/e2e/scenarios/upgrade-ab/run-test.sh
       env:
-      - name: GINKGO_NO_COLOR
-        value: "TRUE"
       - name: KOPS_VERSION_A
         value: "1.35"
       - name: K8S_VERSION_A
@@ -53,7 +50,7 @@ periodics:
         value: "e2e-e5b7b461c1-2dc58.tests-kops-aws.k8s.io"
       - name: KOPS_EXTRA_FLAGS
         value: "--networking=cilium --dns=none --api-loadbalancer-type=public"
-      image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       imagePullPolicy: Always
       resources:
         limits:
@@ -81,7 +78,6 @@ periodics:
   cluster: k8s-infra-prow-build
   cron: '35 9-23/24 * * *'
   labels:
-    preset-service-account: "true"
     preset-kops-azure-cred-wi: "true"
   max_concurrency: 1
   decorate: true
@@ -103,8 +99,6 @@ periodics:
       env:
       - name: KOPS_FEATURE_FLAGS
         value: "Azure"
-      - name: GINKGO_NO_COLOR
-        value: "TRUE"
       - name: KOPS_VERSION_A
         value: "1.35"
       - name: K8S_VERSION_A
@@ -125,7 +119,7 @@ periodics:
         value: "e2e-4598fd796c-34102.tests-kops-aws.k8s.io"
       - name: KOPS_EXTRA_FLAGS
         value: "--networking=cilium --dns=none --api-loadbalancer-type=public"
-      image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       imagePullPolicy: Always
       resources:
         limits:
@@ -173,8 +167,6 @@ periodics:
       args:
       - ./tests/e2e/scenarios/upgrade-ab/run-test.sh
       env:
-      - name: GINKGO_NO_COLOR
-        value: "TRUE"
       - name: KOPS_VERSION_A
         value: "1.35"
       - name: K8S_VERSION_A
@@ -195,7 +187,7 @@ periodics:
         value: "e2e-8a27998798-3ab4f.tests-kops-aws.k8s.io"
       - name: KOPS_EXTRA_FLAGS
         value: "--networking=cilium --dns=none --api-loadbalancer-type=public --gce-service-account=default"
-      image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261012-c0cc6281b1-master
+      image: us-central1-docker.pkg.dev/k8s-staging-test-infra/images/kubekins-e2e:v20261214-ab36433174-master
       imagePullPolicy: Always
       resources:
         limits:

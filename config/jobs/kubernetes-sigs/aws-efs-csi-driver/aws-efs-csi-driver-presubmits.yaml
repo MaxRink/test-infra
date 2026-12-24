@@ -10,7 +10,7 @@ presubmits:
       preset-service-account: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -38,7 +38,7 @@ presubmits:
       preset-service-account: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -68,7 +68,7 @@ presubmits:
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+      - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
         command:
         - runner.sh
         args:
@@ -79,10 +79,10 @@ presubmits:
         resources:
           limits:
             cpu: 2
-            memory: 4Gi
+            memory: 8Gi
           requests:
             cpu: 2
-            memory: 4Gi
+            memory: 8Gi
     annotations:
       testgrid-dashboards: provider-aws-efs-csi-driver, amazon-ec2-presubmits
       testgrid-tab-name: e2e-efs-test
@@ -100,7 +100,7 @@ presubmits:
       preset-aws-credential-aws-shared-testing: "true"
     spec:
       containers:
-        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261012-c0cc6281b1-master
+        - image: gcr.io/k8s-staging-test-infra/kubekins-e2e:v20261214-ab36433174-master
           command:
             - runner.sh
           args:
@@ -111,10 +111,10 @@ presubmits:
           resources:
             limits:
               cpu: 2
-              memory: 4Gi
+              memory: 8Gi
             requests:
               cpu: 2
-              memory: 4Gi
+              memory: 8Gi
     annotations:
       testgrid-dashboards: provider-aws-efs-csi-driver, amazon-ec2-presubmits
       testgrid-tab-name: pull-efs-external-test-eks
